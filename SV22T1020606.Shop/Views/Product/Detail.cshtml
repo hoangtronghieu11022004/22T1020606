@@ -1,0 +1,244 @@
+﻿@model SV22T1020606.Models.Catalog.Product
+
+<div class="container mt-4 mb-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb small bg-transparent p-0">
+            <li class="breadcrumb-item"><a href="~/" class="text-decoration-none text-muted">Trang chủ</a></li>
+            <li class="breadcrumb-item active text-dark fw-bold">@Model.ProductName</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-md-5">
+            <div class="position-relative w-100 border rounded bg-white shadow-sm"
+                 style="padding-bottom:100%;overflow:hidden;">
+                <img id="mainImage"
+                     src="~/images/products/@(string.IsNullOrEmpty(Model.Photo) ? "no-image.png" : Model.Photo)"
+                     class="position-absolute top-50 start-50 translate-middle"
+                     style="max-width:95%;max-height:95%;object-fit:contain;">
+            </div>
+            <div class="d-flex gap-2 mt-3 overflow-auto pb-2">
+                <div class="border rounded p-1 thumb-item bg-white"
+                     style="width:70px;height:70px;flex-shrink:0;cursor:pointer;"
+                     onclick="document.getElementById('mainImage').src=this.querySelector('img').src">
+                    <img src="~/images/products/@(string.IsNullOrEmpty(Model.Photo) ? "no-image.png" : Model.Photo)"
+                         class="w-100 h-100 object-fit-cover">
+                </div>
+                @if (ViewBag.Photos != null)
+                {
+                    foreach (var img in ViewBag.Photos)
+                    {
+                        <div class="border rounded p-1 thumb-item bg-white"
+                             style="width:70px;height:70px;flex-shrink:0;cursor:pointer;"
+                             onclick="document.getElementById('mainImage').src=this.querySelector('img').src">
+                            <img src="~/images/products/@img.Photo" class="w-100 h-100 object-fit-cover">
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+        <div class="col-md-7 ps-md-5 d-flex flex-column">
+            <h1 class="fw-bold h2 mb-2">@Model.ProductName</h1>
+            <p class="text-muted small mb-4">Mã sản phẩm: HP-@Model.ProductID.ToString("D4")</p>
+            <div class="mb-4">
+                <h2 class="text-danger fw-bold display-6">@Model.Price.ToString("N0") đ</h2>
+            </div>
+            <div class="mb-4">
+                <label class="fw-bold mb-2 small text-uppercase">Số lượng:</label>
+                <div class="input-group" style="width:120px;">
+                    <input type="number" id="detailQty" value="1" min="1"
+                           class="form-control text-center fw-bold border-dark shadow-none">
+                </div>
+            </div>
+            <div class="d-grid gap-2">
+                <button type="button" onclick="detailBuyNow(@Model.ProductID)"
+                        class="btn btn-dark btn-lg rounded-1 py-3 fw-bold text-uppercase"
+                        style="letter-spacing:1px;">
+                    MUA NGAY
+                </button>
+                <button type="button" onclick="detailAddToCart(@Model.ProductID)"
+                        class="btn btn-outline-dark btn-lg rounded-1 py-3 fw-bold text-uppercase"
+                        style="letter-spacing:1px;">
+                    THÊM VÀO GIỎ HÀNG
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-5 pt-5 border-top">
+        <div class="row">
+            <div class="col-lg-10 mx-auto">
+                <div class="mb-5">
+                    <h4 class="fw-bold text-uppercase mb-4 border-bottom pb-2">Thông số kỹ thuật</h4>
+                    <div class="table-responsive shadow-sm">
+                        <table class="table table-bordered align-middle mb-0">
+                            <tbody>
+                                <tr>
+                                    <td class="bg-light fw-bold" style="width:25%;">Đơn vị tính</td>
+                                    <td>@Model.Unit</td>
+                                </tr>
+                                @if (ViewBag.Attributes != null)
+                                {
+                                    foreach (var attr in ViewBag.Attributes)
+                                    {
+                                        <tr>
+                                            <td class="bg-light fw-bold">@attr.AttributeName</td>
+                                            <td>@attr.AttributeValue</td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="fw-bold text-uppercase mb-4 border-bottom pb-2">Chi tiết sản phẩm</h4>
+                    <div class="p-4 bg-white border rounded shadow-sm"
+                         style="white-space:pre-line;line-height:1.8;color:#444;">
+                        @Model.ProductDescription
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-5 pt-5 border-top">
+        <h4 class="fw-bold text-uppercase mb-4 text-center">Có thể bạn sẽ thích</h4>
+        <div class="row g-3">
+            @if (ViewBag.RelatedProducts != null)
+            {
+                foreach (var p in (List<SV22T1020606.Models.Catalog.Product>)ViewBag.RelatedProducts)
+                {
+                    <div class="col-lg-3 col-6 mb-4">
+                        <div class="card h-100 border-0 shadow-sm related-card">
+                            <a href="~/Product/Detail/@p.ProductID" class="text-decoration-none text-dark">
+                                <div class="position-relative w-100"
+                                     style="padding-bottom:100%;background:#fff;overflow:hidden;">
+                                    <img src="~/images/products/@(string.IsNullOrEmpty(p.Photo) ? "no-image.png" : p.Photo)"
+                                         class="position-absolute top-50 start-50 translate-middle"
+                                         style="max-width:90%;max-height:90%;object-fit:contain;">
+                                </div>
+                                <div class="card-body text-center p-3">
+                                    <h6 class="text-truncate fw-bold mb-1">@p.ProductName</h6>
+                                    <p class="text-danger fw-bold mb-0">@p.Price.ToString("N0") đ</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+<div id="toastContainer" class="position-fixed top-50 start-50 translate-middle"
+     style="z-index:9999;display:none;pointer-events:none;">
+    <div class="bg-dark text-white p-4 rounded-3 shadow-lg text-center"
+         style="min-width:260px;opacity:0.93;">
+        <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+        <h6 class="mb-0 fw-bold">Đã thêm vào giỏ hàng!</h6>
+    </div>
+</div>
+
+<style>
+    .thumb-item {
+        transition: all 0.2s;
+        border: 1px solid #ddd !important;
+    }
+
+        .thumb-item:hover {
+            border-color: #000 !important;
+            transform: translateY(-2px);
+        }
+
+    .related-card {
+        transition: transform 0.3s;
+    }
+
+        .related-card:hover {
+            transform: translateY(-5px);
+        }
+</style>
+
+@section scripts {
+    <script>
+
+
+        function detailAddToCart(productId) {
+            var qty = parseInt($("#detailQty").val()) || 1;
+            $.ajax({
+                url:  '/Cart/Add',
+                type: 'POST',
+                data: { productId: productId, quantity: qty, buyNow: "false" },
+                success: function (res) {
+                    if (res.requireLogin) {
+                        window.location.href = "/Account/Login?ReturnUrl=" + encodeURIComponent(window.location.pathname);
+                        return;
+                    }
+                    if (res.ok) {
+                        updateCartBadge(res.cartCount);
+
+                        detailFlyToCart();
+
+                        $("#toastContainer").fadeIn(250).delay(1400).fadeOut(300);
+                    } else {
+                        alert(res.message || "Có lỗi xảy ra.");
+                    }
+                },
+                error: function () { alert("Không thể kết nối với máy chủ."); }
+            });
+        }
+
+        function detailBuyNow(productId) {
+            var qty = parseInt($("#detailQty").val()) || 1;
+            $.ajax({
+                url:  '/Cart/Add',
+                type: 'POST',
+                data: { productId: productId, quantity: qty, buyNow: "true" },
+                success: function (res) {
+                    if (res.requireLogin) {
+                        window.location.href = "/Account/Login?ReturnUrl=" + encodeURIComponent(window.location.pathname);
+                        return;
+                    }
+                    if (res.ok) {
+                        window.location.href = "/Cart";
+                    } else {
+                        alert(res.message || "Có lỗi xảy ra.");
+                    }
+                },
+                error: function () { alert("Không thể kết nối với máy chủ."); }
+            });
+        }
+
+        function detailFlyToCart() {
+            var $img  = $("#mainImage");
+            var $cart = $("#cart-icon-target");
+            if (!$img.length || !$cart.length) return;
+
+            var srcRect  = $img[0].getBoundingClientRect();
+            var destRect = $cart[0].getBoundingClientRect();
+
+            $('<img>').attr('src', $img.attr('src')).css({
+                position:        'fixed',            
+                top:             srcRect.top,
+                left:            srcRect.left,
+                width:           Math.min(srcRect.width, 120),
+                height:          Math.min(srcRect.height, 120),
+                opacity:         0.85,
+                'z-index':       99999,
+                'border-radius': '50%',
+                'object-fit':    'cover',
+                'pointer-events':'none'
+            }).appendTo('body').animate({
+                top:    destRect.top  + destRect.height / 2 - 18,
+                left:   destRect.left + destRect.width  / 2 - 18,
+                width:  36,
+                height: 36,
+                opacity: 0.2
+            }, 650, 'swing', function () {
+                $(this).remove();
+            });
+        }
+    </script>
+}

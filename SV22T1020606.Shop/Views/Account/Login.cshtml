@@ -1,0 +1,30 @@
+﻿@{
+    ViewData["Title"] = "Đăng nhập";
+
+    var returnUrl = Context.Request.Query["ReturnUrl"];
+}
+
+<div style="max-width: 400px; margin: 50px auto;" class="bg-white p-4 rounded shadow-sm">
+    <h4 class="text-center fw-bold mb-4">ĐĂNG NHẬP</h4>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger p-2 mb-3 text-center">
+            @Html.ValidationSummary(false, "", new { @class = "text-danger list-unstyled mb-0" })
+        </div>
+    }
+
+    <form action="~/Account/Login" method="post">
+        <input type="hidden" name="returnUrl" value="@returnUrl" />
+
+        <input type="text" name="email" class="form-control mb-3" placeholder="Tên đăng nhập / Email" required>
+
+        <input type="password" name="password" class="form-control mb-4" placeholder="Mật khẩu" required>
+
+        <button type="submit" class="btn btn-dark w-100">ĐĂNG NHẬP</button>
+
+        <div class="text-center mt-3">
+            <small>Chưa có tài khoản? <a href="~/Account/Register" class="text-danger fw-bold">Đăng ký ngay</a></small>
+        </div>
+    </form>
+</div>

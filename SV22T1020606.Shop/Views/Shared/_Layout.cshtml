@@ -1,0 +1,186 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Cửa hàng</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .category-scroll-container {
+            display: flex;
+            overflow-x: auto;
+            gap: 20px;
+            padding-bottom: 15px;
+            scroll-snap-type: x mandatory
+        }
+
+            .category-scroll-container::-webkit-scrollbar {
+                height: 6px
+            }
+
+            .category-scroll-container::-webkit-scrollbar-thumb {
+                background: #d1d1d1;
+                border-radius: 10px
+            }
+
+        .cat-circle-item {
+            flex: 0 0 auto;
+            width: 90px;
+            text-align: center;
+            scroll-snap-align: start
+        }
+
+        .carousel-item img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            object-position: center
+        }
+
+        .scroll-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center
+        }
+
+        .scroll-content {
+            display: flex;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            width: 100%
+        }
+
+            .scroll-content::-webkit-scrollbar {
+                display: none
+            }
+
+        .btn-scroll {
+            position: absolute;
+            z-index: 10;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: 1px solid #ddd;
+            background: #fff;
+            color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,.2);
+            transition: all .2s
+        }
+
+            .btn-scroll:hover {
+                background: #f1f1f1
+            }
+
+            .btn-scroll.left {
+                left: -15px
+            }
+
+            .btn-scroll.right {
+                right: -15px
+            }
+
+        .bg-black .btn-scroll {
+            background: #333;
+            color: #fff;
+            border: none
+        }
+
+            .bg-black .btn-scroll:hover {
+                background: #555
+            }
+
+        .banner-img {
+            width: 100%;
+            height: 350px;
+            object-fit: cover;
+            object-position: center
+        }
+
+        .product-card-hover {
+            transition: transform .3s ease,box-shadow .3s ease
+        }
+
+            .product-card-hover:hover {
+                transform: translateY(-8px);
+                box-shadow: 0 15px 30px rgba(0,0,0,.1) !important
+            }
+    </style>
+</head>
+<body>
+    <partial name="_header" />
+    <main role="main" class="pb-3">@RenderBody()</main>
+    <partial name="_footer" />
+
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            refreshCartCount();
+        });
+
+        function refreshCartCount() {
+            var $badge = $("#cart-count-badge");
+            if (!$badge.length) return;
+            $.get('/Cart/GetCount', function (res) {
+                if (res.count > 0) $badge.text(res.count).show();
+                else $badge.hide();
+            });
+        }
+        function flyToCart(btnElement) {
+            var $img = $(btnElement).closest('.card, .product-card').find('img').eq(0);
+            flyToCartFromImg($img);
+        }
+
+        function flyToCartFromImg($img) {
+            var $cart = $("#cart-icon-target");
+            if (!$img || !$img.length || !$cart.length) return;
+
+            var srcRect  = $img[0].getBoundingClientRect();
+            var destRect = $cart[0].getBoundingClientRect();
+
+            $('<img>').attr('src', $img.attr('src')).css({
+                position:        'fixed',
+                top:             srcRect.top,
+                left:            srcRect.left,
+                width:           Math.min(srcRect.width, 120),
+                height:          Math.min(srcRect.height, 120),
+                opacity:         0.85,
+                'z-index':       99999,
+                'border-radius': '50%',
+                'object-fit':    'cover',
+                'pointer-events':'none'
+            }).appendTo('body').animate({
+                top:    destRect.top  + destRect.height / 2 - 18,
+                left:   destRect.left + destRect.width  / 2 - 18,
+                width:  36,
+                height: 36,
+                opacity: 0.2
+            }, 650, 'swing', function () {
+                $(this).remove();
+                $("#cart-count-badge").animate({ opacity: 0.1 }, 100).animate({ opacity: 1 }, 100);
+            });
+        }
+
+        function updateCartBadge(count) {
+            var $badge = $("#cart-count-badge");
+            if (!$badge.length) return;
+            if (count > 0) {
+                $badge.text(count).show();
+                $badge.animate({ opacity: 0.2 }, 120).animate({ opacity: 1 }, 120);
+            } else {
+                $badge.hide();
+            }
+        }
+    </script>
+
+    @await RenderSectionAsync("scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,45 @@
+﻿@{
+    Layout = null;
+}
+
+<div class="modal-header border-0">
+    <h5 class="modal-title text-danger fw-bold">
+        Xóa sản phẩm
+    </h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+
+<form action="~/Cart/DeleteCartItemConfirm"
+      method="post"
+      onsubmit="return doDeleteCartItem(event,this)">
+
+    <div class="modal-body text-center">
+
+        <input type="hidden" name="productId" value="@ViewBag.ProductID" />
+
+        <div class="mb-3">
+            <i class="fas fa-trash text-danger fs-1"></i>
+        </div>
+
+        <p class="fw-semibold">
+            Bạn có muốn xóa mặt hàng này khỏi giỏ hàng không?
+        </p>
+
+    </div>
+
+    <div class="modal-footer border-0 justify-content-center">
+
+        <button type="button"
+                class="btn btn-outline-secondary"
+                data-bs-dismiss="modal">
+            Hủy
+        </button>
+
+        <button type="submit"
+                class="btn btn-danger">
+            Xóa
+        </button>
+
+    </div>
+
+</form>

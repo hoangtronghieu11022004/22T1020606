@@ -1,0 +1,316 @@
+﻿@model SV22T1020606.Models.Sales.OrderViewInfo
+@{
+    ViewBag.Title = "Chi tiết đơn hàng";
+    var details = ViewBag.OrderDetails as IEnumerable<SV22T1020606.Models.Sales.OrderDetailViewInfo>;
+    decimal total = 0;
+
+    int status = (int)Model.Status;
+}
+
+@section PageToolBar {
+    <div class="btn-group">
+        <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown">
+            <i class="bi bi-gear me-1"></i> Xử lý đơn hàng
+        </button>
+        <ul class="dropdown-menu">
+            @if (status == 1)
+            {
+                <li>
+                    <a class="dropdown-item" href="~/Order/Accept/@Model.OrderID" onclick="doOrderAction(event, this)">
+                        <i class="bi bi-check2-circle me-2"></i>Duyệt đơn hàng
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" href="~/Order/Reject/@Model.OrderID" onclick="doOrderAction(event, this)">
+                        <i class="bi bi-x-circle me-2"></i>Từ chối đơn hàng
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item text-danger" href="~/Order/Cancel/@Model.OrderID" onclick="doOrderAction(event, this)">
+                        <i class="bi bi-trash me-2"></i>Hủy đơn hàng
+                    </a>
+                </li>
+            }
+            else if (status == 2)
+            {
+                <li>
+                    <a class="dropdown-item" href="~/Order/Shipping/@Model.OrderID" onclick="doOrderAction(event, this)">
+                        <i class="bi bi-truck me-2"></i>Chuyển giao hàng
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item text-danger" href="~/Order/Cancel/@Model.OrderID" onclick="doOrderAction(event, this)">
+                        <i class="bi bi-trash me-2"></i>Hủy đơn hàng
+                    </a>
+                </li>
+            }
+            else if (status == 3)
+            {
+                <li>
+                    <a class="dropdown-item" href="~/Order/Finish/@Model.OrderID" onclick="doOrderAction(event, this)">
+                        <i class="bi bi-flag me-2"></i>Hoàn tất đơn hàng
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item text-danger" href="~/Order/Cancel/@Model.OrderID" onclick="doOrderAction(event, this)">
+                        <i class="bi bi-trash me-2"></i>Hủy đơn hàng
+                    </a>
+                </li>
+            }
+        </ul>
+    </div>
+
+    @if (new int[] { 1, -1, -2 }.Contains(status))
+    {
+        <a href="~/Order/Delete/@Model.OrderID" class="btn btn-danger ms-1" onclick="doOrderAction(event, this)">
+            <i class="bi bi-trash"></i> Xóa đơn hàng
+        </a>
+    }
+
+    <a href="~/Order" class="btn btn-secondary ms-1">
+        <i class="bi bi-arrow-left"></i> Quay lại
+    </a>
+}
+
+<div class="alert alert-success d-flex align-items-center mb-3">
+    <i class="bi bi-info-circle-fill fs-4 me-2"></i>
+    <div>
+        <strong>Trạng thái đơn hàng:</strong>
+        @switch (status)
+        {
+            case 1:
+                <span class="badge bg-info ms-1 fs-6">Đơn hàng mới</span>
+                break;
+            case 2:
+
+                <span class="badge bg-primary ms-1 fs-6">Đã duyệt (Chờ giao)</span>
+                break;
+            case 3:
+
+                <span class="badge bg-warning text-dark ms-1 fs-6">Đang giao hàng</span>
+                break;
+            case 4:
+
+                <span class="badge bg-success ms-1 fs-6">Hoàn tất</span>
+                break;
+            case -1:
+
+                <span class="badge bg-danger ms-1 fs-6">Đã hủy</span>
+                break;
+            case -2:
+
+                <span class="badge bg-secondary ms-1 fs-6">Bị từ chối</span>
+                break;
+        }
+    </div>
+</div>
+
+<div class="card card-primary card-outline mb-3">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="bi bi-receipt me-2"></i> Thông tin đơn hàng
+        </h5>
+    </div>
+    <div class="card-body ps-4 pe-4">
+        <div class="row mb-2">
+            <div class="col-md-3 fw-bold">Mã đơn hàng:</div>
+            <div class="col-md-3 text-primary">#@Model.OrderID</div>
+
+            <div class="col-md-3 fw-bold">Ngày lập:</div>
+            <div class="col-md-3">@Model.OrderTime.ToString("dd/MM/yyyy HH:mm")</div>
+        </div>
+        <div class="row">
+            <div class="col-md-3 fw-bold">Nhân viên phụ trách:</div>
+            <div class="col-md-3">@Model.EmployeeName</div>
+
+            <div class="col-md-3 fw-bold">Ngày nhận đơn:</div>
+            <div class="col-md-3">@(Model.AcceptTime?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa nhận")</div>
+        </div>
+    </div>
+</div>
+
+<div class="card card-info card-outline mb-3">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="bi bi-person me-2"></i> Thông tin khách hàng
+        </h5>
+    </div>
+    <div class="card-body ps-4 pe-4">
+        <div class="row mb-2">
+            <div class="col-md-3 fw-bold">Khách hàng:</div>
+            <div class="col-md-3">@Model.CustomerName</div>
+
+            <div class="col-md-3 fw-bold">Điện thoại liên hệ:</div>
+            <div class="col-md-3">@Model.CustomerPhone</div>
+        </div>
+        <div class="row mb-2">
+            <div class="col-md-3 fw-bold">Email:</div>
+            <div class="col-md-9">@Model.CustomerEmail</div>
+        </div>
+        <div class="row">
+            <div class="col-md-3 fw-bold">Địa chỉ khách hàng:</div>
+            <div class="col-md-9">@Model.CustomerAddress</div>
+        </div>
+    </div>
+</div>
+
+<div class="card card-success card-outline mb-3">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="bi bi-truck me-2"></i> Thông tin giao hàng
+        </h5>
+    </div>
+    <div class="card-body ps-4 pe-4">
+        <div class="row mb-2">
+            <div class="col-md-3 fw-bold">Người giao hàng:</div>
+            <div class="col-md-3">@(string.IsNullOrEmpty(Model.ShipperName) ? "Chưa xác định" : Model.ShipperName)</div>
+
+            <div class="col-md-3 fw-bold">Điện thoại Shipper:</div>
+            <div class="col-md-3">@Model.ShipperPhone</div>
+        </div>
+        <div class="row mb-2">
+            <div class="col-md-3 fw-bold">Địa chỉ giao hàng:</div>
+            <div class="col-md-9">@Model.DeliveryAddress</div>
+        </div>
+        <div class="row">
+            <div class="col-md-3 fw-bold">Tỉnh / Thành:</div>
+            <div class="col-md-9">@Model.DeliveryProvince</div>
+        </div>
+    </div>
+</div>
+
+<div class="card card-secondary card-outline">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="bi bi-box-seam me-2"></i> Danh sách mặt hàng
+        </h5>
+    </div>
+    <div class="card-body table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-secondary text-center">
+                <tr>
+                    <th style="width:50px">STT</th>
+                    <th>Tên hàng</th>
+                    <th>ĐVT</th>
+                    <th style="width:100px">Số lượng</th>
+                    <th style="width:150px">Giá</th>
+                    <th style="width:150px">Thành tiền</th>
+                    <th style="width:90px"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (details != null && details.Any())
+                {
+                    int stt = 1;
+                    foreach (var item in details)
+                    {
+                        <tr>
+                            <td class="text-center">@(stt++)</td>
+                            <td>@item.ProductName</td>
+                            <td class="text-center">@item.Unit</td>
+                            <td class="text-center">@item.Quantity</td>
+                            <td class="text-end">@item.SalePrice.ToString("N0")</td>
+                            <td class="text-end">@item.TotalPrice.ToString("N0")</td>
+                            <td class="text-end">
+                                
+                                @if (status == 1)
+                                {
+                                    <a href="~/Order/EditOrderItem?orderId=@Model.OrderID&productId=@item.ProductID"
+                                       class="btn btn-sm btn-primary"
+                                       onclick="doOrderAction(event, this)">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="~/Order/DeleteOrderItem?orderId=@Model.OrderID&productId=@item.ProductID"
+                                       class="btn btn-sm btn-danger"
+                                       onclick="doOrderAction(event,this)">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                }
+                            </td>
+                        </tr>
+                        total += item.TotalPrice;
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">Đơn hàng chưa có mặt hàng nào.</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="fw-bold">
+                    <th colspan="5" class="text-end text-uppercase">Tổng cộng:</th>
+                    <th class="text-end text-danger" style="font-size:1.2rem">@total.ToString("N0")</th>
+                    <th></th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="modalEditCartItem" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" id="modalEditCartItemContent">
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .card-body .row {
+            border-bottom: 1px dotted #646464;
+            padding-bottom: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+            .card-body .row:last-child {
+                border-bottom: none;
+                margin-bottom: 0 !important;
+            }
+    </style>
+}
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        function doOrderAction(e, link) {
+            e.preventDefault();
+            var url = $(link).attr("href").replace('~', '');
+
+            $.ajax({
+                url: url,
+                type: 'GET',
+                success: function (res) {
+                    $('#modalEditCartItemContent').html(res);
+                    $('#modalEditCartItem').modal('show');
+
+                    $('#modalEditCartItemContent .btn-primary').off('click').on('click', function (btnEvent) {
+                        var form = $('#modalEditCartItemContent form');
+
+                        if (form.length > 0) {
+
+                            btnEvent.preventDefault();
+                            var formAction = form.attr("action").replace('~', '');
+                            var formData = form.serialize();
+
+                            $.post(formAction, formData, function (response) {
+                                $('#modalEditCartItem').modal('hide');
+                                location.reload();
+                            });
+                        } else {
+
+                            $.post(url, {}, function (response) {
+                                $('#modalEditCartItem').modal('hide');
+                                location.reload();
+                            });
+                        }
+                    });
+                },
+                error: function () {
+                    alert('Không thể tải dữ liệu!');
+                }
+            });
+        }
+    </script>
+}

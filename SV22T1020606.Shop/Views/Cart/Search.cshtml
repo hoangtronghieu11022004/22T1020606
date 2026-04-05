@@ -1,0 +1,85 @@
+﻿@model IEnumerable<SV22T1020606.Models.Sales.OrderDetailViewInfo>
+@{
+    decimal totalCart = 0;
+}
+
+<div class="card-body p-0">
+
+    @if (Model != null && Model.Any())
+    {
+        foreach (var item in Model)
+        {
+            var subTotal = item.Quantity * item.SalePrice;
+            totalCart += subTotal;
+
+            <div class="row align-items-center text-center py-3 border-bottom mx-0 item-row"
+                 id="product-row-@item.ProductID">
+
+                <div class="col-5 text-start">
+                    <div class="d-flex align-items-center">
+                        <a href="~/Product/Detail/@item.ProductID">
+                            <img src="~/images/products/@(string.IsNullOrEmpty(item.Photo) ? "nophoto.png" : item.Photo)"
+                                 class="rounded border me-3"
+                                 style="width:80px;height:80px;object-fit:cover;">
+                        </a>
+
+                        <div>
+                            <a href="~/Product/Detail/@item.ProductID"
+                               class="text-dark text-decoration-none fw-semibold d-block mb-1">
+                                @item.ProductName
+                            </a>
+
+                            <small class="text-muted">Đơn vị: @item.Unit</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-2 fw-semibold">
+                    @item.SalePrice.ToString("N0") đ
+                </div>
+
+                <div class="col-2">
+                    <div class="input-group input-group-sm justify-content-center">
+                        <button class="btn btn-outline-secondary"
+                                onclick="updateQty(@item.ProductID,-1)">
+                            -
+                        </button>
+
+                        <input type="text"
+                               id="qty-@item.ProductID"
+                               class="form-control text-center"
+                               value="@item.Quantity"
+                               readonly>
+
+                        <button class="btn btn-outline-secondary"
+                                onclick="updateQty(@item.ProductID,1)">
+                            +
+                        </button>
+                    </div>
+                </div>
+
+                <div class="col-2 fw-bold text-danger">
+                    <span id="subtotal-@item.ProductID">
+                        @subTotal.ToString("N0")
+                    </span> đ
+                </div>
+
+                <div class="col-1">
+                    <button class="btn btn-sm btn-outline-danger border-0"
+                            onclick="showDeleteItem(@item.ProductID)">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </div>
+
+            </div>
+        }
+    }
+    else
+    {
+        <div class="p-5 text-center">
+            <p class="text-muted">Giỏ hàng của bạn đang trống.</p>
+            <a href="~/" class="btn btn-dark">Mua sắm ngay</a>
+        </div>
+    }
+
+</div>

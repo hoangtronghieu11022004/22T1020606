@@ -1,0 +1,169 @@
+﻿@using SV22T1020606.BusinessLayers
+@using System.Security.Claims
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var isHomePage = currentController.Equals("Home", StringComparison.OrdinalIgnoreCase) &&
+                     currentAction.Equals("Index", StringComparison.OrdinalIgnoreCase);
+}
+
+<div class="header-sticky-wrapper sticky-top">
+    <header class="header-top py-3 bg-dark text-white border-bottom border-secondary">
+        <div class="container-fluid px-4 d-flex align-items-center justify-content-between h-100">
+
+            <a href="~/" class="logo-box text-decoration-none fw-bold fs-4 text-white">
+                HIEU HOANG <span class="text-light fs-6 fw-normal">Shop</span>
+            </a>
+
+            <div class="search-container d-none d-lg-flex w-50 align-items-center gap-3">
+                <a href="~/" class="text-decoration-none fw-bold text-white text-nowrap">
+                    <i class="fas fa-home me-1"></i> TRANG CHỦ
+                </a>
+                <form action="~/Product/Index" method="get" class="d-flex w-100 bg-white rounded overflow-hidden shadow-sm border">
+                    <input type="text" name="SearchValue" class="form-control border-0 shadow-none px-3"
+                           placeholder="Tìm sản phẩm..." value="@Context.Request.Query["SearchValue"]">
+                    <input type="hidden" name="CategoryID" value="0" />
+                    <button type="submit" class="btn bg-white border-0 text-dark">
+                        <i class="fa fa-search"></i>
+                    </button>
+                </form>
+            </div>
+
+            <div class="d-flex align-items-center gap-4">
+                @if (User.Identity.IsAuthenticated)
+                {
+                    <div class="dropdown">
+                        <a href="#" class="dropdown-toggle text-decoration-none text-white d-flex align-items-center gap-2"
+                           data-bs-toggle="dropdown">
+                            @{
+                                var userPhoto = User.Claims.FirstOrDefault(c => c.Type == "Photo")?.Value;
+                                if (string.IsNullOrEmpty(userPhoto)) userPhoto = "no-photo.png";
+                            }
+                            <img src="~/images/users/@userPhoto"
+                                 class="rounded-circle border border-2 border-success"
+                                 style="width:35px;height:35px;object-fit:cover;"
+                                 onerror="this.src='/images/customers/nophoto.png'">
+                            <div class="lh-sm text-start d-none d-sm-block">
+                                <strong style="font-size:13px;">
+                                    @(User.Claims.FirstOrDefault(c => c.Type == "DisplayName")?.Value ?? "Bạn")
+                                </strong>
+                            </div>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow mt-2">
+                            <li><a class="dropdown-item" href="~/Account/Profile"><i class="fas fa-user me-2"></i>Hồ sơ</a></li>
+                            <li><a class="dropdown-item" href="~/Order/OrderHistory"><i class="fas fa-box me-2"></i>Đơn hàng</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item text-danger fw-bold" href="~/Account/Logout">
+                                    <i class="fas fa-sign-out-alt me-2"></i>Đăng xuất
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <a href="~/Account/Login" class="text-decoration-none text-white d-flex align-items-center gap-2">
+                        <i class="far fa-user-circle fs-4 text-secondary"></i>
+                        <div class="lh-sm text-start">
+                            <strong>ĐĂNG NHẬP</strong>
+                        </div>
+                    </a>
+                }
+
+                <a href="~/Cart" class="text-decoration-none text-white position-relative ps-3 border-start border-secondary py-1">
+                    <div class="position-relative d-inline-block" id="cart-icon-target">
+                        <i class="fas fa-shopping-bag fs-3"></i>
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <span id="cart-count-badge"
+                                  class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                  style="font-size:10px; min-width:18px; display:none;">
+                                0
+                            </span>
+                        }
+                    </div>
+                </a>
+            </div>
+
+        </div>
+    </header>
+
+    @if (isHomePage)
+    {
+        <nav class="header-bottom bg-black py-2 shadow-sm">
+            <div class="container-fluid px-4">
+                <div class="category-menu-wrapper position-relative d-flex align-items-center">
+
+                    <button class="btn-scroll-cat left d-none" id="catScrollLeft"
+                            onclick="scrollCat(-200)"
+                            style="background:none;border:none;color:white;font-size:18px;padding:0 8px;cursor:pointer;z-index:2;">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+
+                    <ul id="categoryMenuScroll"
+                        class="list-unstyled mb-0 d-flex align-items-center gap-4 flex-nowrap"
+                        style="overflow:hidden; flex:1; justify-content:center; padding:0; margin:0;">
+                        @if (ViewBag.Categories != null)
+                        {
+                            foreach (var cat in ViewBag.Categories)
+                            {
+                                <li class="flex-shrink-0">
+                                    <a href="~/Product/Index?CategoryID=@cat.CategoryID"
+                                       class="text-decoration-none fw-bold text-white text-uppercase text-nowrap"
+                                       style="font-size:13px; letter-spacing:0.5px;">
+                                        @cat.CategoryName
+                                    </a>
+                                </li>
+                            }
+                        }
+                    </ul>
+
+                    <button class="btn-scroll-cat right d-none" id="catScrollRight"
+                            onclick="scrollCat(200)"
+                            style="background:none;border:none;color:white;font-size:18px;padding:0 8px;cursor:pointer;z-index:2;">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+
+                </div>
+            </div>
+        </nav>
+
+        <script>
+            (function () {
+                var menu = document.getElementById('categoryMenuScroll');
+                var btnLeft  = document.getElementById('catScrollLeft');
+                var btnRight = document.getElementById('catScrollRight');
+
+                function checkScroll() {
+                    if (!menu) return;
+                    var isOverflow = menu.scrollWidth > menu.clientWidth + 4;
+
+                    if (isOverflow) {
+                        // Nhiều items → cho phép cuộn, hiện nút, bỏ căn giữa
+                        menu.style.justifyContent = 'flex-start';
+                        menu.style.overflowX = 'auto';
+                        menu.style.scrollbarWidth = 'none'; // ẩn scrollbar Firefox
+                        menu.style.msOverflowStyle = 'none';
+                        btnLeft.classList.remove('d-none');
+                        btnRight.classList.remove('d-none');
+                    } else {
+                        menu.style.justifyContent = 'center';
+                        menu.style.overflowX = 'hidden';
+                        btnLeft.classList.add('d-none');
+                        btnRight.classList.add('d-none');
+                    }
+                }
+
+                // Chạy sau khi DOM render xong
+                window.addEventListener('load', checkScroll);
+                window.addEventListener('resize', checkScroll);
+            })();
+
+            function scrollCat(offset) {
+                var menu = document.getElementById('categoryMenuScroll');
+                if (menu) menu.scrollBy({ left: offset, behavior: 'smooth' });
+            }
+        </script>
+    }
+</div>

@@ -1,0 +1,125 @@
+﻿@model SV22T1020606.Models.Catalog.ProductSearchInput
+@{
+    ViewData["Title"] = "Shop sản phẩm";
+    var urlSearchValue = Context.Request.Query["SearchValue"];
+    var urlCategoryID = Context.Request.Query["CategoryID"];
+}
+
+<section class="mt-4 mb-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div id="sidebarFilter">
+                    <form action="~/Product/Search" method="get" id="frmSearch">
+                        <input type="hidden" name="PageSize" value="@Model.PageSize" />
+                        <div class="filter-box shadow-sm p-4 bg-white rounded-3 border">
+                            <h6 class="fw-bold text-uppercase mb-3 pb-2 border-bottom">Bộ lọc sản phẩm</h6>
+                            <div class="mb-4">
+                                <label class="form-label small fw-bold">Tìm kiếm</label>
+                                <input type="text" name="SearchValue"
+                                       class="form-control form-control-sm border-secondary shadow-none"
+                                       placeholder="Nhập tên..."
+                                       value="@(string.IsNullOrEmpty(Model.SearchValue) ? urlSearchValue : Model.SearchValue)" />
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label small fw-bold">Loại hàng</label>
+                                <select class="form-select form-select-sm border-secondary shadow-none" name="CategoryID">
+                                    <option value="0">-- Tất cả loại hàng --</option>
+                                    @foreach (var c in ViewBag.Categories)
+                                    {
+                                        bool isSelected = (Model.CategoryID == c.CategoryID) ||
+                                        (urlCategoryID == c.CategoryID.ToString());
+                                        <option value="@c.CategoryID" selected="@(isSelected ? "selected" : null)">
+                                            @c.CategoryName
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Khoảng giá</label>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="priceRange" value="" id="p0" checked>
+                                    <label class="form-check-label small" for="p0">Tất cả</label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="priceRange" value="0-500000" id="p1">
+                                    <label class="form-check-label small" for="p1">Dưới 500.000đ</label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="priceRange" value="500000-1000000" id="p2">
+                                    <label class="form-check-label small" for="p2">500k - 1 triệu</label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="priceRange" value="1000000-999999999" id="p3">
+                                    <label class="form-check-label small" for="p3">Trên 1 triệu</label>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-dark w-100 mt-2 py-2 fw-bold small text-uppercase shadow-sm">
+                                <i class="fas fa-filter me-2"></i>Áp dụng
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-md-9">
+                <div id="searchResult">
+                    <div class="text-center p-5">
+                        <div class="spinner-border text-secondary" role="status"></div>
+                        <p class="mt-2 text-muted">Đang tải sản phẩm...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .product-card-hover {
+        transition: transform .3s ease,box-shadow .3s ease;
+    }
+
+        .product-card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0,0,0,.1) !important;
+        }
+</style>
+
+@section scripts {
+    <script>
+
+        function getStickyOffset() {
+            var h = document.querySelector('.header-sticky-wrapper');
+            return h ? h.offsetHeight + 12 : 70;
+        }
+
+        function applyStickyOffset() {
+            document.getElementById('sidebarFilter').style.cssText =
+                'position:sticky;top:' + getStickyOffset() + 'px;z-index:10;';
+        }
+
+        function doSearch(page) {
+            var data = $("#frmSearch").serializeArray();
+            data.push({ name: "Page", value: page });
+            $.ajax({
+                url:  $("#frmSearch").prop("action"),
+                type: "GET",
+                data: data,
+                success: function (html) { $("#searchResult").html(html); }
+            });
+        }
+
+        $(document).ready(function () {
+            applyStickyOffset();
+            $(window).on('resize', applyStickyOffset);
+            doSearch(@Model.Page);
+            $("#frmSearch").submit(function (e) {
+                e.preventDefault();
+                doSearch(1);
+            });
+            $("select[name='CategoryID'], input[name='priceRange']").change(function () {
+                doSearch(1);
+            });
+        });
+    </script>
+}

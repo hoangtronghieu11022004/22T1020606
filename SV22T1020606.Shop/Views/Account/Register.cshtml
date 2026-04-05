@@ -1,0 +1,59 @@
+﻿@{
+    ViewData["Title"] = "Đăng ký tài khoản";
+}
+
+<div style="max-width:500px; margin:50px auto;" class="bg-white p-4 rounded shadow-sm">
+    <h4 class="text-center fw-bold mb-4">ĐĂNG KÝ TÀI KHOẢN</h4>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger p-2 mb-3 text-center">
+            @Html.ValidationSummary(false, "", new { @class = "text-danger list-unstyled mb-0" })
+        </div>
+    }
+
+    <form asp-controller="Account" asp-action="Register" method="post">
+
+        <div class="mb-3">
+            <label class="small fw-bold">Họ và tên <span class="text-danger">*</span></label>
+            <input type="text" name="fullName" class="form-control"
+                   placeholder="Nhập họ và tên" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="small fw-bold">Email <span class="text-danger">*</span></label>
+            <input type="email" name="email" class="form-control"
+                   placeholder="Nhập địa chỉ email" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="small fw-bold">Số điện thoại</label>
+            <input type="text" name="phone" class="form-control"
+                   placeholder="Nhập số điện thoại" />
+        </div>
+
+        <div class="mb-3">
+            <label class="small fw-bold">Mật khẩu <span class="text-danger">*</span></label>
+            <input type="password" name="password" class="form-control"
+                   placeholder="Nhập mật khẩu" required />
+        </div>
+
+        <div class="mb-4">
+            <label class="small fw-bold">Xác nhận mật khẩu <span class="text-danger">*</span></label>
+            <input type="password" name="confirmPassword" class="form-control"
+                   placeholder="Nhập lại mật khẩu" required />
+        </div>
+
+        <button type="submit" class="btn btn-dark w-100 mb-3">
+            <i class="bi bi-person-plus me-1"></i> TẠO TÀI KHOẢN
+        </button>
+
+        <div class="text-center">
+            <small>
+                Đã có tài khoản?
+                <a href="~/Account/Login" class="text-success fw-bold">Đăng nhập ngay</a>
+            </small>
+        </div>
+
+    </form>
+</div>

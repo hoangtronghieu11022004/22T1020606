@@ -1,0 +1,95 @@
+﻿@model SV22T1020606.Models.Partner.Customer
+@{
+    ViewData["Title"] = "Tài khoản của tôi";
+    var provinces = ViewBag.Provinces as List<SV22T1020606.Models.DataDictionary.Province>;
+}
+
+<div style="max-width:600px; margin:40px auto;">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger p-2 mb-3">
+            @Html.ValidationSummary(false, "", new { @class = "text-danger list-unstyled mb-0" })
+        </div>
+    }
+
+    <div class="bg-white p-4 rounded shadow-sm">
+        <h5 class="fw-bold border-bottom pb-2 mb-4">
+            <i class="bi bi-person-circle me-2"></i> TÀI KHOẢN CỦA TÔI
+        </h5>
+
+        <form asp-controller="Account" asp-action="UpdateProfile" method="post">
+            <input type="hidden" name="CustomerID" value="@Model.CustomerID" />
+            <input type="hidden" name="IsLocked" value="@Model.IsLocked" />
+            <input type="hidden" name="Email" value="@Model.Email" />
+
+            <div class="mb-3">
+                <label class="small fw-bold">Họ và tên <span class="text-danger">*</span></label>
+                <input type="text" name="CustomerName" class="form-control"
+                       value="@Model.CustomerName" placeholder="Nhập họ và tên" />
+                <span class="text-danger small">
+                    @ViewData.ModelState["CustomerName"]?.Errors.FirstOrDefault()?.ErrorMessage
+                </span>
+            </div>
+
+            <div class="mb-3">
+                <label class="small fw-bold">Tên liên hệ</label>
+                <input type="text" name="ContactName" class="form-control"
+                       value="@Model.ContactName" placeholder="Nhập tên liên hệ" />
+            </div>
+
+            <div class="mb-3">
+                <label class="small fw-bold">Email</label>
+                <input type="email" class="form-control bg-light"
+                       value="@Model.Email" readonly />
+                <small class="text-muted">Email không thể thay đổi.</small>
+            </div>
+
+            <div class="mb-3">
+                <label class="small fw-bold">Số điện thoại</label>
+                <input type="text" name="Phone" class="form-control"
+                       value="@Model.Phone" placeholder="Nhập số điện thoại" />
+            </div>
+
+            <div class="mb-3">
+                <label class="small fw-bold">Tỉnh / Thành</label>
+                <select name="Province" class="form-select">
+                    <option value="">-- Chọn tỉnh / thành --</option>
+                    @if (provinces != null)
+                    {
+                        @foreach (var p in provinces)
+                        {
+                            <option value="@p.ProvinceName"
+                                    selected="@(Model.Province == p.ProvinceName ? "selected" : null)">
+                                @p.ProvinceName
+                            </option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="mb-4">
+                <label class="small fw-bold">Địa chỉ</label>
+                <textarea name="Address" class="form-control" rows="2"
+                          placeholder="Nhập địa chỉ">@Model.Address</textarea>
+            </div>
+
+            <button type="submit" class="btn btn-dark w-100 mb-2">
+                <i class="bi bi-save me-1"></i> LƯU THAY ĐỔI
+            </button>
+
+            <a href="~/Account/ChangePassword" class="btn btn-outline-secondary w-100">
+                <i class="bi bi-key me-1"></i> ĐỔI MẬT KHẨU
+            </a>
+
+        </form>
+    </div>
+</div>

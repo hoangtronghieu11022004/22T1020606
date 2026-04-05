@@ -1,0 +1,51 @@
+﻿@model IEnumerable<SV22T1020606.Models.Sales.OrderDetailViewInfo>
+@{
+    decimal cartTotal = Model?.Sum(m => m.Quantity * m.SalePrice) ?? 0;
+}
+
+<div class="card border-0 shadow-sm sticky-top" style="top: 20px;">
+    <div class="card-header bg-dark text-white fw-bold py-3 text-center fs-5">
+        Tóm tắt đơn hàng
+    </div>
+    <div class="card-body p-0">
+        <div class="p-3" style="max-height: 300px; overflow-y: auto;">
+            @if (Model != null && Model.Any())
+            {
+                foreach (var item in Model)
+                {
+                    <div class="d-flex align-items-center gap-3 py-2 border-bottom">
+                        <img src="@(string.IsNullOrEmpty(item.Photo) ? "/images/no-image.png" : $"/images/products/{item.Photo}")"
+                             class="rounded border" style="width:56px;height:56px;object-fit:cover;" alt="@item.ProductName">
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold small text-truncate" style="max-width:180px;">@item.ProductName</div>
+                            <small class="text-muted">x @item.Quantity</small>
+                        </div>
+                        <div class="fw-bold text-danger small text-nowrap">
+                            @((item.Quantity * item.SalePrice).ToString("N0"))đ
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="text-center text-muted py-3">Giỏ hàng trống</div>
+            }
+        </div>
+
+        <div class="p-4 bg-light">
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Tạm tính:</span>
+                <span class="fw-semibold">@cartTotal.ToString("N0")đ</span>
+            </div>
+            <div class="d-flex justify-content-between mb-3">
+                <span class="text-muted">Phí giao hàng:</span>
+                <span class="text-success fw-semibold">Miễn phí</span>
+            </div>
+            <hr>
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-bold fs-5">Tổng cộng:</span>
+                <span class="fw-bold fs-3 text-danger">@cartTotal.ToString("N0")đ</span>
+            </div>
+        </div>
+    </div>
+</div>

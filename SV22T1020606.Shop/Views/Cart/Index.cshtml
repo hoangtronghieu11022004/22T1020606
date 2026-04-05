@@ -1,0 +1,198 @@
+﻿@model IEnumerable<SV22T1020606.Models.Sales.OrderDetailViewInfo>
+@{
+    ViewData["Title"] = "Giỏ hàng của bạn";
+
+    decimal totalCart = 0;
+
+    if (Model != null)
+    {
+        totalCart = Model.Sum(x => x.Quantity * x.SalePrice);
+    }
+}
+
+<div class="container mt-4 mb-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="~/" class="text-decoration-none text-dark">Trang chủ</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Giỏ hàng</li>
+        </ol>
+    </nav>
+
+    <h3 class="fw-bold mb-4 text-uppercase">| Giỏ hàng của bạn</h3>
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-bold border-bottom py-3">
+                    <div class="row align-items-center text-center text-muted small text-uppercase">
+                        <div class="col-5 text-start">Sản phẩm</div>
+                        <div class="col-2">Đơn giá</div>
+                        <div class="col-2">Số lượng</div>
+                        <div class="col-2">Thành tiền</div>
+                        <div class="col-1">Xóa</div>
+                    </div>
+                </div>
+
+                <div id="cart-items-container" style="max-height:420px; overflow-y:auto;">
+                    @await Html.PartialAsync("Search", Model)
+                </div>
+
+                <div class="card-footer bg-white p-3 d-flex justify-content-between align-items-center">
+
+                    <a href="~/" class="btn btn-outline-dark fw-bold">
+                        <i class="fas fa-arrow-left me-2"></i> Tiếp tục mua sắm
+                    </a>
+
+                    @if (Model != null && Model.Any())
+                    {
+                        <button class="btn btn-sm btn-outline-danger"
+                                onclick="showDeleteCart()">
+                            <i class="fas fa-trash me-1"></i> Xóa toàn bộ giỏ hàng
+                        </button>
+                    }
+
+                </div>
+            </div>
+        </div>
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="col-lg-4" id="cart-summary">
+                <div class="card border-0 shadow-sm" style="position:sticky; top:80px;">
+                    <div class="card-header bg-dark text-white fw-bold fs-5 border-bottom py-3 text-center">
+                        Tổng đơn hàng
+                    </div>
+                    <div class="card-body p-4 bg-light">
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-muted">Tạm tính:</span>
+                            <span class="fw-semibold fs-5">
+                                <span class="js-cart-total">@totalCart.ToString("N0")</span> đ
+                            </span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-muted">Phí giao hàng:</span>
+                            <span class="text-success fw-semibold">Miễn phí</span>
+                        </div>
+                        <hr class="my-3">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <span class="fw-bold fs-5">Tổng cộng:</span>
+                            <span class="fw-bold fs-3 text-danger">
+                                <span class="js-cart-total">@totalCart.ToString("N0")</span> đ
+                            </span>
+                        </div>
+                        <a href="~/Order/Checkout"
+                           class="btn btn-dark btn-lg w-100 fw-bold py-3 shadow-sm rounded-1">
+                            TIẾN HÀNH THANH TOÁN <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+<div class="modal fade" id="modalContainer">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" id="modalContent"></div>
+    </div>
+</div>
+@section scripts {
+    <script>
+               function updateQty(productId, change) {
+
+            let input = $('#qty-' + productId);
+            let newVal = parseInt(input.val()) + change;
+
+            if (newVal <= 0) {
+                showDeleteItem(productId);
+                return;
+            }
+
+            $.ajax({
+                url: '/Cart/UpdateQuantity',
+                type: 'POST',
+                data: { productId: productId, quantity: newVal },
+                success: function (res) {
+
+                    if (res.ok) {
+
+                        input.val(newVal);
+
+                        $('#subtotal-' + productId).text(res.newSubTotal);
+
+                        $('.js-cart-total').text(res.cartTotal);
+
+                    } else {
+
+                        alert("Có lỗi xảy ra khi cập nhật giỏ hàng.");
+
+                    }
+
+                },
+                error: function () {
+                    alert("Không thể kết nối với máy chủ.");
+                }
+            });
+        }
+
+        function removeItem(productId, quantity) {
+            updateQty(productId, -quantity);
+        }
+
+                function showDeleteItem(productId){
+
+            $.get("/Cart/DeleteCartItem?productId=" + productId, function(html){
+
+                $("#modalContent").html(html);
+
+                var modal = new bootstrap.Modal(document.getElementById("modalContainer"));
+                modal.show();
+
+            });
+        }
+
+
+        function doDeleteCartItem(event,form){
+
+            event.preventDefault();
+
+            $.post(form.action, $(form).serialize(), function(res){
+
+                if(res.success){
+                    location.reload();
+                }
+
+            });
+
+            return false;
+        }
+
+
+        function showDeleteCart(){
+
+            $.get("/Cart/DeleteCart", function(html){
+
+                $("#modalContent").html(html);
+
+                var modal = new bootstrap.Modal(document.getElementById("modalContainer"));
+                modal.show();
+
+            });
+
+        }
+
+
+        function doDeleteCart(event,form){
+
+            event.preventDefault();
+
+            $.post(form.action, function(res){
+
+                if(res.success){
+                    location.reload();
+                }
+
+            });
+
+            return false;
+        }
+    </script>
+}

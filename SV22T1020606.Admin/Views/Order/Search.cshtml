@@ -1,0 +1,95 @@
+﻿@model SV22T1020606.Models.Common.PagedResult<SV22T1020606.Models.Sales.OrderViewInfo>
+@{
+    Layout = null;
+}
+
+<div class="mb-2 text-muted">
+    Có <strong>@Model.RowCount</strong> đơn hàng được tìm thấy
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-bordered table-hover mb-0">
+            <thead class="table-secondary">
+                <tr>
+                    <th>Khách hàng</th>
+                    <th class="text-center">Ngày lập</th>
+                    <th>Nhân viên</th>
+                    <th>Địa chỉ giao</th>
+                    <th class="text-center">Trạng thái</th>
+                    <th style="width:50px"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.DataItems)
+                {
+                    int statusValue = (int)item.Status;
+
+                    string sName = statusValue switch
+                    {
+                        1 => "Đơn hàng mới",
+                        2 => "Đã duyệt",
+                        3 => "Đang giao hàng",
+                        4 => "Hoàn tất",
+                        -1 => "Đã hủy",
+                        -2 => "Bị từ chối",     
+                        _ => "Không xác định"
+                    };
+
+                    string sClass = statusValue switch
+                    {
+                        1 => "bg-primary",
+                        2 => "bg-info text-dark",
+                        3 => "bg-warning text-dark",
+                        4 => "bg-success",
+                        -1 => "bg-danger",
+                        -2 => "bg-secondary",      
+                        _ => "bg-dark"
+                    };
+
+                    <tr>
+                        <td>
+                            <b>@item.CustomerName</b><br />
+                            <small class="text-muted">@item.CustomerPhone</small>
+                        </td>
+                        <td class="text-center">@item.OrderTime.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@item.EmployeeName</td>
+                        <td>
+                            @item.DeliveryAddress<br />
+                            <small class="text-muted">@item.DeliveryProvince</small>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge @sClass">@sName</span>
+                        </td>
+                        <td class="text-center">
+                            <a href="~/Order/Detail/@item.OrderID" class="btn btn-sm btn-info">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card-footer">
+        <ul class="pagination pagination-sm justify-content-center mb-0">
+            @foreach (var p in Model.GetDisplayPages())
+            {
+                <li class="page-item @(p.IsCurrent ? "active" : "")">
+                    @if (p.IsEllipsis)
+                    {
+                        <span class="page-link">...</span>
+                    }
+                    else
+                    {
+                        <a class="page-link" href="javascript:;"
+                           onclick="paginationSearch(event, document.getElementById('formSearch'), @p.Page)">
+                            @p.Page
+                        </a>
+                    }
+                </li>
+            }
+        </ul>
+    </div>
+</div>

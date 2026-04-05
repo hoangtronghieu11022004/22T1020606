@@ -1,0 +1,78 @@
+﻿@model SV22T1020606.Models.HR.Employee
+@using SV22T1020606.Admin
+@{
+    ViewBag.Title = "Phân quyền nhân viên";
+    var currentRoles = Model.RoleNames?.Split(',', StringSplitOptions.RemoveEmptyEntries) ?? Array.Empty<string>();
+}
+
+@section PageToolBar {
+    <button type="submit" form="formChangeRole" class="btn btn-primary">
+        <i class="bi bi-shield-check me-1"></i> Lưu phân quyền
+    </button>
+    <a href="~/Employee" class="btn btn-secondary ms-1">
+        <i class="bi bi-arrow-left"></i> Quay lại
+    </a>
+}
+
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-shield-check me-2"></i>
+                    Phân quyền cho: <span class="text-primary">@Model.FullName</span>
+                </h5>
+            </div>
+
+            <div class="card-body">
+                <form id="formChangeRole" method="post" action="~/Employee/ChangeRole">
+                    <input type="hidden" name="id" value="@Model.EmployeeID" />
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover align-middle">
+                            <thead class="table-secondary">
+                                <tr>
+                                    <th style="width:60px;" class="text-center">Chọn</th>
+                                    <th>Tên quyền</th>
+                                    <th>Mô tả</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                                <tr>
+                                    <td class="text-center">
+                                        <input class="form-check-input" type="checkbox" name="roles"
+                                               value="@WebUserRoles.Administrator"
+                                               @(currentRoles.Contains(WebUserRoles.Administrator) ? "checked" : "") />
+                                    </td>
+                                    <td><span class="fw-bold text-danger">Quản trị (Admin)</span></td>
+                                    <td>Toàn quyền quản lý hệ thống, nhân viên và cấu hình.</td>
+                                </tr>
+
+                                <tr>
+                                    <td class="text-center">
+                                        <input class="form-check-input" type="checkbox" name="roles"
+                                               value="@WebUserRoles.DataManager"
+                                               @(currentRoles.Contains(WebUserRoles.DataManager) ? "checked" : "") />
+                                    </td>
+                                    <td><span class="fw-bold text-primary">Quản lý dữ liệu (DataManager)</span></td>
+                                    <td>Quản lý hàng hóa, nhà cung cấp, khách hàng và loại hàng.</td>
+                                </tr>
+
+                                <tr>
+                                    <td class="text-center">
+                                        <input class="form-check-input" type="checkbox" name="roles"
+                                               value="@WebUserRoles.Sales"
+                                               @(currentRoles.Contains(WebUserRoles.Sales) ? "checked" : "") />
+                                    </td>
+                                    <td><span class="fw-bold text-success">Quản lý bán hàng (Sales)</span></td>
+                                    <td>Xử lý đơn hàng, lập hóa đơn và theo dõi doanh thu.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

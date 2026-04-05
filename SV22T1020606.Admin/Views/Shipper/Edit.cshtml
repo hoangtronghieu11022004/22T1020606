@@ -1,0 +1,59 @@
+﻿@model SV22T1020606.Models.Partner.Shipper
+@{
+}
+@section PageToolBar {
+    <button type="submit" form="formEdit" class="btn btn-primary">
+        <i class="bi bi-save"></i> Lưu dữ liệu
+    </button>
+    <a href="~/Shipper" class="btn btn-secondary ms-1">
+        <i class="bi bi-arrow-left"></i> Quay lại
+    </a>
+}
+
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-bicycle me-2"></i> Thông tin người giao hàng
+                </h5>
+            </div>
+
+            <div class="card-body">
+                @* Dùng Tag Helper cho Form *@
+                <form id="formEdit" method="post" asp-controller="Shipper" asp-action="Save">
+
+                    @* Dùng asp-for cho trường ẩn ID *@
+                    <input type="hidden" asp-for="ShipperID" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Tên người giao hàng</label>
+                        @* Dùng asp-for: Tự động map name, id và value *@
+                        <input type="text" asp-for="ShipperName"
+                               class="form-control"
+                               placeholder="Nhập tên người giao hàng" autofocus />
+                        @* Hiển thị thông báo lỗi từ ModelState *@
+                        <span asp-validation-for="ShipperName" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Điện thoại</label>
+                        <input type="tel" asp-for="Phone"
+                               class="form-control"
+                               placeholder="Nhập số điện thoại" />
+                        <span asp-validation-for="Phone" class="text-danger"></span>
+                    </div>
+
+                    @* Hiển thị lỗi tổng quát (nếu có) *@
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @* Phải có 2 dòng này để kiểm tra lỗi ngay lập tức ở trình duyệt *@
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+}

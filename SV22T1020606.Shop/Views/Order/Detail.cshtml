@@ -1,0 +1,108 @@
+﻿@model SV22T1020606.Models.Sales.OrderViewInfo
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng #" + Model.OrderID;
+    var details = ViewBag.OrderDetails as IEnumerable<SV22T1020606.Models.Sales.OrderDetailViewInfo>;
+    decimal totalAmount = details?.Sum(d => d.Quantity * d.SalePrice) ?? 0;
+
+    int step = 1;
+    if (Model.Status == SV22T1020606.Models.Sales.OrderStatusEnum.Accepted) step = 2;
+    if (Model.Status == SV22T1020606.Models.Sales.OrderStatusEnum.Shipping) step = 3;
+    if (Model.Status == SV22T1020606.Models.Sales.OrderStatusEnum.Completed) step = 4;
+}
+
+<div class="container my-5" style="max-width: 900px;">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 bg-white p-3 rounded shadow-sm">
+        <a href="~/Order/OrderHistory" class="text-decoration-none text-dark fw-bold">
+            <i class="fas fa-chevron-left me-1"></i> TRỞ LẠI
+        </a>
+        <div class="text-end">
+            <span class="text-muted">ID ĐƠN HÀNG: @Model.OrderID</span>
+            <span class="mx-2">|</span>
+            <span class="text-danger fw-bold text-uppercase">@Model.Status.ToString()</span>
+        </div>
+    </div>
+
+    <div class="bg-white p-5 rounded shadow-sm mb-4">
+        <div class="position-relative m-4">
+            <div class="progress position-absolute top-50 start-0 w-100 translate-middle-y" style="height: 4px; z-index: 0;">
+                <div class="progress-bar bg-success" role="progressbar" style="width: @((step - 1) * 33.33)%;" aria-valuenow="@((step - 1) * 33.33)" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+
+            <div class="d-flex justify-content-between position-relative z-1">
+                <div class="text-center bg-white" style="width: 80px;">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 @(step >= 1 ? "bg-success text-white" : "bg-secondary text-white")" style="width: 45px; height: 45px;">
+                        <i class="fas fa-file-invoice"></i>
+                    </div>
+                    <div class="small fw-bold @(step >= 1 ? "text-success" : "text-muted")">Đơn Hàng<br>Đã Đặt</div>
+                </div>
+                <div class="text-center bg-white" style="width: 80px;">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 @(step >= 2 ? "bg-success text-white" : "bg-secondary text-white")" style="width: 45px; height: 45px;">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="small fw-bold @(step >= 2 ? "text-success" : "text-muted")">Đã Xác<br>Nhận</div>
+                </div>
+                <div class="text-center bg-white" style="width: 80px;">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 @(step >= 3 ? "bg-success text-white" : "bg-secondary text-white")" style="width: 45px; height: 45px;">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <div class="small fw-bold @(step >= 3 ? "text-success" : "text-muted")">Đang<br>Giao</div>
+                </div>
+                <div class="text-center bg-white" style="width: 80px;">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 @(step >= 4 ? "bg-success text-white" : "bg-secondary text-white")" style="width: 45px; height: 45px;">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="small fw-bold @(step >= 4 ? "text-success" : "text-muted")">Đã Giao<br>Thành Công</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded shadow-sm p-4 mb-4">
+        <h5 class="fw-bold mb-3 text-danger"><i class="fas fa-map-marker-alt me-2"></i> Địa Chỉ Nhận Hàng</h5>
+        <div class="row border-bottom pb-4 mb-4">
+            <div class="col-md-4 border-end">
+                <p class="fw-bold mb-1">@Model.CustomerName</p>
+                <p class="text-muted mb-0">@Model.Phone</p>
+            </div>
+            <div class="col-md-8 text-muted">
+                @Model.DeliveryAddress, @Model.DeliveryProvince
+            </div>
+        </div>
+
+        @if (details != null)
+        {
+            foreach (var sp in details)
+            {
+                <div class="d-flex align-items-center mb-3">
+                    <img src="@(string.IsNullOrEmpty(sp.Photo) ? "/images/no-image.png" : $"/images/products/{sp.Photo}")"
+                         width="80" height="80" class="rounded object-fit-cover border me-3" />
+                    <div class="flex-grow-1">
+                        <h6 class="fw-bold mb-1">@sp.ProductName</h6>
+                        <span class="text-muted small">Số lượng: @sp.Quantity</span>
+                    </div>
+                    <div class="text-danger fw-bold">@((sp.Quantity * sp.SalePrice).ToString("N0"))đ</div>
+                </div>
+            }
+        }
+
+        <hr />
+
+        <div class="d-flex justify-content-end text-end mt-4">
+            <div style="width: 300px;">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Tổng tiền hàng</span>
+                    <span>@totalAmount.ToString("N0")đ</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Phí vận chuyển</span>
+                    <span>0đ</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <span class="text-muted">Thành tiền</span>
+                    <span class="text-danger fw-bold fs-3">@totalAmount.ToString("N0")đ</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

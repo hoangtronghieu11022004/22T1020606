@@ -1,0 +1,113 @@
+﻿@model SV22T1020606.Models.Sales.Order
+@{
+    ViewData["Title"] = "Thanh toán";
+    var cartItems = ViewBag.CartItems as IEnumerable<SV22T1020606.Models.Sales.OrderDetailViewInfo>;
+    var provinces = ViewBag.Provinces as IEnumerable<SV22T1020606.Models.DataDictionary.Province>;
+}
+
+<div class="container my-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="~/" class="text-decoration-none text-dark">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="~/Cart" class="text-decoration-none text-dark">Giỏ hàng</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Thanh toán</li>
+        </ol>
+    </nav>
+
+    <h3 class="fw-bold text-uppercase mb-4">| Thanh toán đơn hàng</h3>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-bold border-bottom py-3 fs-5">
+                    <i class="fas fa-map-marker-alt me-2 text-danger"></i>Thông tin nhận hàng
+                </div>
+                <div class="card-body p-4">
+                    <form id="frmCheckout">
+                        @Html.AntiForgeryToken()
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">Họ và tên <span class="text-danger">*</span></label>
+                                <input type="text" asp-for="CustomerName" class="form-control bg-light" readonly required>
+                                <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">Số điện thoại <span class="text-danger">*</span></label>
+                                <input type="tel" asp-for="Phone" class="form-control" placeholder="VD: 0901 234 567" required>
+                                <span asp-validation-for="Phone" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Tỉnh / Thành phố <span class="text-danger">*</span></label>
+                            <select asp-for="DeliveryProvince" class="form-select" required>
+                                <option value="">-- Chọn Tỉnh / Thành phố --</option>
+                                @if (provinces != null)
+                                {
+                                    foreach (var p in provinces)
+                                    {
+                                        <option value="@p.ProvinceName">@p.ProvinceName</option>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="DeliveryProvince" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Địa chỉ chi tiết <span class="text-danger">*</span></label>
+                            <textarea asp-for="DeliveryAddress" class="form-control" rows="3" placeholder="Số nhà, đường, phường/xã..." required></textarea>
+                            <span asp-validation-for="DeliveryAddress" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-flex gap-3 mt-2">
+                            <a href="~/Cart" class="btn btn-outline-secondary py-2 fw-bold flex-grow-1 rounded-1">
+                                <i class="fas fa-arrow-left me-2"></i>QUAY LẠI
+                            </a>
+                            <button type="submit" id="btnSubmitOrder" class="btn btn-dark fw-bold flex-grow-1 py-2 rounded-1">
+                                XÁC NHẬN ĐẶT HÀNG <i class="fas fa-check ms-2"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <partial name="ShowCart" model="cartItems" />
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $("#frmCheckout").submit(function (e) {
+                e.preventDefault();
+                var formData = $(this).serialize();
+                var btn = $("#btnSubmitOrder");
+
+                btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-2"></i>Đang xử lý...');
+
+                $.ajax({
+                    url: '/Order/Checkout',
+                    type: 'POST',
+                    data: formData,
+                    success: function (res) {
+                        if (res.success) {
+                            window.location.href = '/Order/OrderSuccess?orderId=' + res.orderId;
+                        } else {
+                            alert("Lỗi: " + res.message);
+                            btn.prop('disabled', false).html('XÁC NHẬN ĐẶT HÀNG <i class="fas fa-check ms-2"></i>');
+                        }
+                    },
+                    error: function () {
+                        alert("Có lỗi xảy ra khi kết nối đến máy chủ.");
+                        btn.prop('disabled', false).html('XÁC NHẬN ĐẶT HÀNG <i class="fas fa-check ms-2"></i>');
+                    }
+                });
+            });
+        });
+    </script>
+}

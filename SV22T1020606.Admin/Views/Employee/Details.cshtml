@@ -1,0 +1,58 @@
+﻿@{
+    ViewBag.Title = "Hồ sơ nhân viên";
+}
+<div class="row justify-content-center">
+    <div class="col-lg-12">
+        <div class="card card-info">
+            <div class="card-header">
+                <h3 class="card-title"><i class="bi bi-person-vcard me-2"></i>@ViewBag.Title</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 text-center mb-3">
+                        <img src="~/lib/adminlte/assets/img/avatar.png"
+                             class="img-thumbnail rounded-circle shadow-sm"
+                             style="width: 150px; height: 150px; object-fit: cover;"
+                             alt="Ảnh nhân viên" />
+
+                        <div class="mt-2">
+                            <span class="badge bg-success">Đang làm việc</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-9">
+                        <dl class="row">
+                            <dt class="col-sm-4 border-bottom py-2">Họ và tên</dt>
+                            <dd class="col-sm-8 border-bottom py-2">Nguyễn Văn B</dd>
+
+                            <dt class="col-sm-4 border-bottom py-2">Ngày sinh</dt>
+                            <dd class="col-sm-8 border-bottom py-2">20/05/1995</dd>
+
+                            <dt class="col-sm-4 border-bottom py-2">Điện thoại</dt>
+                            <dd class="col-sm-8 border-bottom py-2">0988 777 666</dd>
+
+                            <dt class="col-sm-4 border-bottom py-2">Email</dt>
+                            <dd class="col-sm-8 border-bottom py-2">nvb@gmail.com</dd>
+
+                            <dt class="col-sm-4 border-bottom py-2">Địa chỉ</dt>
+                            <dd class="col-sm-8 border-bottom py-2">456 Trần Hưng Đạo, Huế</dd>
+
+                            <dt class="col-sm-4 py-2">Quyền hạn hiện tại</dt>
+                            <dd class="col-sm-8 py-2">
+                                <span class="badge bg-primary">Quản trị hệ thống</span>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer text-end">
+                <a href="~/Employee" class="btn btn-secondary me-2">
+                    <i class="bi bi-arrow-left"></i> Quay lại
+                </a>
+                <a href="~/Employee/Edit/1" class="btn btn-primary">
+                    <i class="bi bi-pencil-square"></i> Sửa hồ sơ
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

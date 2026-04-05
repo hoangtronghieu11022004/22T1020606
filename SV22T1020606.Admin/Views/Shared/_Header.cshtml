@@ -1,0 +1,60 @@
+﻿@using SV22T1020606.Admin
+<nav class="app-header navbar navbar-expand bg-body-secondary">
+    <div class="container-fluid">
+        <ul class="navbar-nav">
+            <li class="nav-item">
+                <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
+                    <i class="bi bi-list"></i>
+                </a>
+            </li>
+            <li class="nav-item d-none d-md-block"><a href="~/" class="nav-link">Trang chủ</a></li>           
+        </ul>        
+        
+        <ul class="navbar-nav ms-auto">            
+            @{
+
+                var userData = User.GetUserData();
+            }
+
+            @if (userData != null) 
+            {
+                <li class="nav-item dropdown user-menu">
+                    <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+
+                        <img src="~/images/employees/@(string.IsNullOrEmpty(userData.Photo) ? "nophoto.png" : userData.Photo)" 
+                             class="user-image rounded-circle shadow" 
+                             alt="User Image" />
+                        <span class="d-none d-md-inline">@userData.DisplayName</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">                    
+                        <li class="user-header text-bg-primary">
+                            <img src="~/images/employees/@(string.IsNullOrEmpty(userData.Photo) ? "nophoto.png" : userData.Photo)" 
+                                 class="rounded-circle shadow" 
+                                 alt="User Image" />
+                            <p>
+                                @userData.DisplayName
+                                <small>@userData.Email</small>
+                            </p>
+                        </li>                        
+                        <li class="user-footer">
+                            <a href="~/Account/ChangePassword" class="btn btn-default btn-flat">
+                                <i class="bi bi-key"></i> Đổi mật khẩu
+                            </a>
+                            <a href="~/Account/Logout" class="btn btn-default btn-flat float-end">
+                                <i class="bi bi-box-arrow-right"></i> Thoát
+                            </a>
+                        </li>                        
+                    </ul>
+                </li>
+            }
+            else 
+            {
+                <li class="nav-item">
+                    <a href="~/Account/Login" class="nav-link">
+                        <i class="bi bi-person-lock"></i> Đăng nhập
+                    </a>
+                </li>
+            }
+        </ul>        
+    </div>
+</nav>

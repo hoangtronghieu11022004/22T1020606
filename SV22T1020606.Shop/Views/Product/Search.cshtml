@@ -1,0 +1,153 @@
+﻿@model SV22T1020606.Models.Common.PagedResult<SV22T1020606.Models.Catalog.Product>
+
+<p class="text-muted small mb-3">
+    Tìm thấy <strong>@Model.RowCount</strong> sản phẩm
+</p>
+
+<div class="row g-3 g-lg-4">
+    @if (Model.DataItems != null && Model.DataItems.Any())
+    {
+        foreach (var p in Model.DataItems)
+        {
+            <div class="col-lg-4 col-6">
+                <div class="card h-100 border-0 shadow-sm product-card-hover">
+                    <a href="~/Product/Detail/@p.ProductID"
+                       class="text-decoration-none text-dark d-flex flex-column h-100">
+                        <div class="p-3 bg-white rounded-top text-center mt-2">
+                            <div class="position-relative" style="padding-bottom:100%;">
+                                <img src="~/images/products/@(string.IsNullOrEmpty(p.Photo) ? "no-image.png" : p.Photo)"
+                                     class="position-absolute top-50 start-50 translate-middle"
+                                     style="max-width:90%;max-height:90%;object-fit:contain;"
+                                     alt="@p.ProductName">
+                            </div>
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <h6 class="card-title fw-bold text-truncate mb-2" title="@p.ProductName">
+                                @p.ProductName
+                            </h6>
+                            <div class="mb-3">
+                                <span class="text-danger fw-bold fs-5">@p.Price.ToString("N0")đ</span>
+                            </div>
+                            <div class="mt-auto d-flex gap-2">
+                                <button type="button"
+                                        class="btn btn-dark btn-sm flex-grow-1 fw-bold text-uppercase"
+                                        style="font-size:11px;"
+                                        onclick="event.preventDefault(); event.stopPropagation(); productSearchBuyNow(@p.ProductID);">
+                                    Mua ngay
+                                </button>
+                                <button type="button"
+                                        class="btn btn-outline-dark btn-sm rounded-circle p-0"
+                                        style="width:32px;height:32px;"
+                                        title="Thêm vào giỏ"
+                                        onclick="event.preventDefault(); event.stopPropagation(); productSearchAddToCart(this, @p.ProductID);">
+                                    <i class="fas fa-shopping-cart" style="font-size:12px;"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-search fa-3x text-light mb-3"></i>
+            <p class="text-muted fs-5">Rất tiếc, không tìm thấy sản phẩm nào.</p>
+        </div>
+    }
+</div>
+
+@if (Model.PageCount > 1)
+{
+    int cur = Model.Page;
+    int total = Model.PageCount;
+    var pages = new System.Collections.Generic.HashSet<int>();
+    pages.Add(1); pages.Add(total);
+    for (int d = -2; d <= 2; d++) { int pg = cur + d; if (pg >= 1 && pg <= total) pages.Add(pg); }
+    var sortedPages = new System.Collections.Generic.List<int>(pages);
+    sortedPages.Sort();
+
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center flex-wrap gap-1 mb-0">
+            <li class="page-item @(cur == 1 ? "disabled" : "")">
+                <a class="page-link border-0 rounded-circle bg-light text-dark shadow-none"
+                   style="width:36px;height:36px;line-height:20px;text-align:center;"
+                   href="javascript:doSearch(@(cur - 1))">
+                    <i class="fas fa-chevron-left" style="font-size:11px;"></i>
+                </a>
+            </li>
+            @{
+                int prev = 0;
+            }
+            @foreach (int pg in sortedPages)
+            {
+                if (prev > 0 && pg - prev > 1)
+                {
+                    <li class="page-item disabled">
+                        <span class="page-link border-0 bg-transparent text-muted px-1"
+                              style="width:28px;height:36px;line-height:22px;text-align:center;">…</span>
+                    </li>
+                }
+                bool isActive = (pg == cur);
+                <li class="page-item @(isActive ? "active" : "")">
+                    <a class="page-link border-0 rounded-circle shadow-none @(isActive ? "bg-dark text-white" : "bg-light text-dark")"
+                       style="width:36px;height:36px;line-height:20px;text-align:center;font-size:13px;"
+                       href="javascript:doSearch(@pg)">@pg</a>
+                </li>
+                prev = pg;
+            }
+            <li class="page-item @(cur == total ? "disabled" : "")">
+                <a class="page-link border-0 rounded-circle bg-light text-dark shadow-none"
+                   style="width:36px;height:36px;line-height:20px;text-align:center;"
+                   href="javascript:doSearch(@(cur + 1))">
+                    <i class="fas fa-chevron-right" style="font-size:11px;"></i>
+                </a>
+            </li>
+        </ul>
+    </nav>
+}
+
+<script>
+    function productSearchAddToCart(btnElement, productId) {
+        $.ajax({
+            url:  '/Cart/Add',
+            type: 'POST',
+            data: { productId: productId, quantity: 1, buyNow: "false" },
+            success: function (res) {
+                if (res.requireLogin) {
+                    window.location.href = "/Account/Login";
+                    return;
+                }
+                if (res.ok) {
+                    updateCartBadge(res.cartCount);  
+                    flyToCart(btnElement);          
+                } else {
+                    alert(res.message || "Có lỗi xảy ra.");
+                }
+            },
+            error: function () { alert("Không thể kết nối với máy chủ."); }
+        });
+    }
+
+    function productSearchBuyNow(productId) {
+        $.ajax({
+            url:  '/Cart/Add',
+            type: 'POST',
+            data: { productId: productId, quantity: 1, buyNow: "true" },
+            success: function (res) {
+                if (res.requireLogin) {
+
+                    window.location.href = "/Account/Login";
+                    return;
+                }
+                if (res.ok) {
+                    window.location.href = "/Cart";
+                } else {
+                    alert(res.message || "Có lỗi xảy ra.");
+                }
+            },
+            error: function () { alert("Không thể kết nối với máy chủ."); }
+        });
+    }
+</script>

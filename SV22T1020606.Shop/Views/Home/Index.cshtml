@@ -1,0 +1,176 @@
+﻿@model ProductSearchInput
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<div class="container mt-3">
+    <div id="homeBanner" class="carousel slide main-carousel mb-4 rounded overflow-hidden shadow-sm" data-bs-ride="carousel">
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <img src="~/images/banners/anh_banner_1.jpg" class="banner-img" alt="Banner 1"
+                     onerror="this.src='https://picsum.photos/1200/400?random=1'">
+            </div>
+            <div class="carousel-item">
+                <img src="~/images/banners/anh-mo-ta.jpg" class="banner-img" alt="Banner 2"
+                     onerror="this.src='https://picsum.photos/1200/400?random=2'">
+            </div>
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#homeBanner" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#homeBanner" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+    </div>
+</div>
+
+<div class="container mt-4">
+    <div class="scroll-wrapper mb-5 px-3">
+        <button class="btn-scroll left" onclick="scrollContainer('categoryScroll', -300)">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <div id="categoryScroll" class="category-scroll-container scroll-content gap-4 py-2 justify-content-center">
+            @if (ViewBag.Categories != null)
+            {
+                foreach (var cat in ViewBag.Categories)
+                {
+                    <a href="~/Product?categoryID=@cat.CategoryID"
+                       class="cat-circle-item text-decoration-none d-flex flex-column align-items-center">
+                        <div class="circle-img-wrapper rounded-circle border p-1 mb-2 shadow-sm"
+                             style="width:80px;height:80px;background:#fff;overflow:hidden;">
+                            <img src="https://picsum.photos/100/100?random=@cat.CategoryID"
+                                 alt="@cat.CategoryName"
+                                 style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+                        </div>
+                        <div class="cat-name fw-bold small text-uppercase text-dark text-center"
+                             style="width:90px;line-height:1.2;">
+                            @cat.CategoryName
+                        </div>
+                    </a>
+                }
+            }
+        </div>
+        <button class="btn-scroll right" onclick="scrollContainer('categoryScroll', 300)">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+    </div>
+
+    <h4 class="text-uppercase fw-bold mb-4">| Sản phẩm mới</h4>
+
+    <form id="formSearch" action="~/Home/Search" method="get">
+        <input type="hidden" name="@nameof(Model.PageSize)" value="@Model.PageSize" />
+        <input type="hidden" name="@nameof(Model.SearchValue)" value="@Model.SearchValue" />
+    </form>
+
+    <div id="searchResult">
+        <p class="text-center">Đang tải sản phẩm...</p>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+
+
+        function scrollContainer(containerId, scrollOffset) {
+            var c = document.getElementById(containerId);
+            if (c) c.scrollBy({ left: scrollOffset, behavior: 'smooth' });
+        }
+
+        $(document).ready(function () {
+            doSearch(@Model.Page);
+        });
+
+        function doSearch(page) {
+            var data = $("#formSearch").serializeArray();
+            data.push({ name: "Page", value: page });
+            $.ajax({
+                url:     $("#formSearch").prop("action"),
+                type:    $("#formSearch").prop("method"),
+                data:    data,
+                success: function (html) { $("#searchResult").html(html); }
+            });
+        }
+             function homeSearchAddToCart(btnElement, productId) {
+            $.ajax({
+                url:  '/Cart/Add',
+                type: 'POST',
+                data: { productId: productId, quantity: 1, buyNow: "false" },
+                success: function (res) {
+                    if (res.requireLogin) {
+                        window.location.href = "/Account/Login";
+                        return;
+                    }
+                    if (res.ok) {
+                        updateCartBadge(res.cartCount);
+                        flyToCart(btnElement);
+                    } else {
+                        alert(res.message || "Có lỗi xảy ra.");
+                    }
+                },
+                error: function () { alert("Không thể kết nối với máy chủ."); }
+            });
+        }
+
+        function homeSearchBuyNow(productId) {
+            $.ajax({
+                url:  '/Cart/Add',
+                type: 'POST',
+                data: { productId: productId, quantity: 1, buyNow: "true" },
+                success: function (res) {
+                    if (res.requireLogin) {
+                        window.location.href = "/Account/Login";
+                        return;
+                    }
+                    if (res.ok) {
+                        window.location.href = "/Cart";
+                    } else {
+                        alert(res.message || "Có lỗi xảy ra.");
+                    }
+                },
+                error: function () { alert("Không thể kết nối với máy chủ."); }
+            });
+        }
+
+        // function addToCart(btnElement, productId) {
+        //     $.ajax({
+        //         url:  '/Cart/Add',
+        //         type: 'POST',
+        //         data: { productId: productId, quantity: 1, buyNow: "false" },
+        //         success: function (res) {
+        //             if (res.requireLogin) {
+        //                 alert("Vui lòng đăng nhập để mua hàng!");
+        //                 window.location.href = "/Account/Login";
+        //                 return;
+        //             }
+        //             if (res.ok) {
+        //                 updateCartBadge(res.cartCount);  
+        //                 flyToCart(btnElement);          
+        //             } else {
+        //                 alert(res.message || "Có lỗi xảy ra.");
+        //             }
+        //         },
+        //         error: function () { alert("Không thể kết nối với máy chủ."); }
+        //     });
+        // }
+        // function buyNow(productId) {
+        //     $.ajax({
+        //         url:  '/Cart/Add',
+        //         type: 'POST',
+        //         data: { productId: productId, quantity: 1, buyNow: "true" },
+        //         success: function (res) {
+        //             if (res.requireLogin) {
+        //                 alert("Vui lòng đăng nhập để mua hàng!");
+        //                 window.location.href = "/Account/Login";
+        //                 return;
+        //             }
+        //             if (res.ok) {
+        //                 window.location.href = "/Cart";
+        //             } else {
+        //                 alert(res.message || "Có lỗi xảy ra.");
+        //             }
+        //         },
+        //         error: function () { alert("Không thể kết nối với máy chủ."); }
+        //     });
+        // }
+    </script>
+}

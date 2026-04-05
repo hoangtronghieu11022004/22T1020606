@@ -1,0 +1,43 @@
+﻿@{
+    Layout = null;
+}
+
+<div class="modal-header border-0">
+    <h5 class="modal-title text-danger fw-bold">
+        Xóa toàn bộ giỏ hàng
+    </h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+
+<form action="~/Cart/DeleteCartConfirm"
+      method="post"
+      onsubmit="return doDeleteCart(event,this)">
+
+    <div class="modal-body text-center">
+
+        <div class="mb-3">
+            <i class="fas fa-exclamation-triangle text-warning fs-1"></i>
+        </div>
+
+        <p class="fw-semibold">
+            Bạn có muốn xóa toàn bộ sản phẩm trong giỏ hàng không?
+        </p>
+
+    </div>
+
+    <div class="modal-footer border-0 justify-content-center">
+
+        <button type="button"
+                class="btn btn-outline-secondary"
+                data-bs-dismiss="modal">
+            Hủy
+        </button>
+
+        <button type="submit"
+                class="btn btn-danger">
+            Xóa hết
+        </button>
+
+    </div>
+
+</form>
