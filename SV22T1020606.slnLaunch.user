@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "SV22T1020606.Admin\\SV22T1020606.Admin.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "SV22T1020606.Shop\\SV22T1020606.Shop.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

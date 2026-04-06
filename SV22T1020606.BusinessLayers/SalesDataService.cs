@@ -218,14 +218,11 @@ namespace SV22T1020606.BusinessLayers
         /// </summary>
         public static async Task<bool> SaveDetailAsync(OrderDetail data)
         {
-            // Kiểm tra xem mặt hàng này đã có trong đơn hàng chưa
             var existing = await orderDB.GetDetailAsync(data.OrderID, data.ProductID);
             if (existing != null)
             {
-                // Nếu đã tồn tại, gọi hàm cập nhật
                 return await orderDB.UpdateDetailAsync(data);
             }
-            // Nếu chưa tồn tại, gọi hàm thêm mới
             return await orderDB.AddDetailAsync(data);
         }
         #endregion

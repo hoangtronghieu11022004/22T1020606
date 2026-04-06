@@ -24,7 +24,6 @@ namespace SV22T1020606.Admin.Controllers
         /// <returns></returns>
         public async Task<IActionResult> Index()
         {
-            // SỬA: Thay "SEARCH_CUSTOMER" thành hằng số SEARCH_CUSTOMER (bỏ dấu ngoặc kép)
             var input = ApplicationContext.GetSessionData<PaginationSearchInput>(SEARCH_CUSTOMER);
 
             if (input == null)
@@ -43,7 +42,6 @@ namespace SV22T1020606.Admin.Controllers
         {
             var result = await PartnerDataService.ListCustomersAsync(input);
 
-            // Đã đúng: Lưu lại điều kiện tìm kiếm vào session dùng hằng số
             ApplicationContext.SetSessionData(SEARCH_CUSTOMER, input);
 
             return PartialView(result);

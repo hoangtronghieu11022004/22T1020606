@@ -1,6 +1,6 @@
 ﻿@model SV22T1020606.Models.Catalog.Product
 @{
-    ViewBag.Title = Model.ProductID > 0 ? "Chỉnh sửa mặt hàng" : "Bổ sung mặt hàng";
+    ViewBag.Title = Model.ProductID > 0 ? "Cập nhật Mặt hàng" : "Bổ sung Mặt hàng";
 }
 
 @section PageToolBar {
@@ -21,7 +21,7 @@
                 </h5>
             </div>
             <div class="card-body">
-                <form id="formEdit" method="post" action="~/Product/SaveData" enctype="multipart/form-data">
+                <form id="formEdit" method="post" action="~/Product/Save" enctype="multipart/form-data">
                     <input type="hidden" asp-for="ProductID" />
 
                     <div class="row mb-3">
@@ -130,6 +130,7 @@
         var urlListPhotos = '@Html.Raw(Url.Action("Photo", "Product", new { id = Model.ProductID, method = "list" }))';
         var urlListAttributes = '@Html.Raw(Url.Action("Attribute", "Product", new { id = Model.ProductID, method = "list" }))';
 
+        // Các hàm AJAX dùng để tải lại bảng sau khi thêm/xóa/sửa ảnh và thuộc tính
         function loadPhotos() {
             $.ajax({
                 url: urlListPhotos,
@@ -151,6 +152,5 @@
                 }
             });
         }
-
     </script>
 }

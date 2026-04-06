@@ -9,20 +9,20 @@ using SV22T1020606.Models.Catalog;
 using System.Threading.Tasks;
 using SV22T1020606.Admin.AppCodes;
 using System.Reflection.Metadata.Ecma335;
+using System.Globalization;
 
 namespace SV22T1020606.Admin.Controllers
 {
     [Authorize(Roles = "admin,sales")]
     public class OrderController : Controller
     {
-
-        private const int PAGESIZE = 5;
+        private const int PAGESIZE = 20;
+        private const string SEARCH_ORDER = "SearchOrderCondition";
         private const string SEARCH_PRODUCT = "SearchProdcutToSale";
 
         public IActionResult Index()
         {
-            #region Các chwucs năng liên quan đến tạo đơn hàng mới
-            var input = ApplicationContext.GetSessionData<OrderSearchInput>(SEARCH_PRODUCT);
+            var input = ApplicationContext.GetSessionData<OrderSearchInput>(SEARCH_ORDER);
             if (input == null)
             {
                 input = new OrderSearchInput()
@@ -38,10 +38,6 @@ namespace SV22T1020606.Admin.Controllers
             return View(input);
         }
 
-
-        /// <summary>
-        /// Tìm mặt hàng cần bán(Dùng cho Ajax)
-        /// </summary>
         public async Task<IActionResult> SearchProduct(ProductSearchInput input)
         {
             input.PageSize = PAGESIZE;
@@ -49,15 +45,32 @@ namespace SV22T1020606.Admin.Controllers
             ApplicationContext.SetSessionData(SEARCH_PRODUCT, input);
             return PartialView(result);
         }
-        public async Task<IActionResult> Search(OrderSearchInput input)
+
+        // CHỈNH SỬA TẠI ĐÂY: Thêm string dateFrom, string dateTo để nhận chuỗi từ View
+        public async Task<IActionResult> Search(OrderSearchInput input, string dateFrom = "", string dateTo = "")
         {
             input.PageSize = PAGESIZE;
+
+            // Xử lý ngày 30/03: Ép kiểu thủ công từ chuỗi sang DateTime
+            if (!string.IsNullOrWhiteSpace(dateFrom))
+            {
+                if (DateTime.TryParseExact(dateFrom, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime d))
+                    input.DateFrom = d;
+            }
+
+            if (!string.IsNullOrWhiteSpace(dateTo))
+            {
+                if (DateTime.TryParseExact(dateTo, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime d))
+                    input.DateTo = d;
+            }
+
             var result = await SalesDataService.ListOrdersAsync(input);
-            ApplicationContext.SetSessionData(SEARCH_PRODUCT, input);
+            ApplicationContext.SetSessionData(SEARCH_ORDER, input);
 
             return PartialView(result);
         }
-        #endregion các chức năng liên quan đến tìm kiếm và phân trang
+
+        #region Các chức năng giữ nguyên
         public async Task<IActionResult> Detail(int id)
         {
             var data = await SalesDataService.GetOrderAsync(id);
@@ -68,10 +81,10 @@ namespace SV22T1020606.Admin.Controllers
 
             return View(data);
         }
+
         public IActionResult Create()
         {
             var input = ApplicationContext.GetSessionData<ProductSearchInput>(SEARCH_PRODUCT);
-
             if (input == null)
             {
                 input = new ProductSearchInput()
@@ -85,33 +98,21 @@ namespace SV22T1020606.Admin.Controllers
                     MaxPrice = 0
                 };
             }
-
             ViewBag.Title = "Lập đơn hàng mới";
-            return View(input); 
+            return View(input);
         }
 
-
-
-
-        // HỦY BỎ ĐƠN HÀNG
-
-        /// <summary>
-        /// Hiển thị giỏ hàng hiện tại của khách hàng để xác nhận trước khi lập đơn hàng mới
-        /// </summary>
-        /// <returns></returns>
         public IActionResult ShowCart()
         {
-
             var cart = GetShoppingCart();
             return PartialView(cart);
         }
+
         public async Task<IActionResult> AddCartItem(int productID, int quantity, decimal salePrice)
         {
             var product = await CatalogDataService.GetProductAsync(productID);
-            if (product == null)
-            {
-                return Json("Sản phẩm không tồn tại.");
-            }
+            if (product == null) return Json("Sản phẩm không tồn tại.");
+
             var item = new OrderDetailViewInfo()
             {
                 ProductID = productID,
@@ -135,6 +136,7 @@ namespace SV22T1020606.Admin.Controllers
             ViewBag.ProductID = productID;
             return PartialView();
         }
+
         public IActionResult ClearCart()
         {
             if (Request.Method == "POST")
@@ -144,27 +146,20 @@ namespace SV22T1020606.Admin.Controllers
             }
             return PartialView();
         }
+
         public IActionResult EditCartItem(int productId = 0)
         {
             var item = ShoppingCartHelper.GetCartItem(productId);
-            if (item == null)
-            {
-                return NotFound();
-            }
+            if (item == null) return NotFound();
             return PartialView("EditCartItem", item);
         }
-        /// <summary>
-        /// câp nhật mặt hàng trong giỏ 
-        /// </summary>
-        /// <param name="prodcutID"></param>
-        /// <param name="quantity"></param>
-        /// <param name="salePrice"></param>
-        /// <returns></returns>
-        public IActionResult UpdateCartItem(int productID, int quantity, decimal salePrice) 
+
+        public IActionResult UpdateCartItem(int productID, int quantity, decimal salePrice)
         {
             ShoppingCartHelper.UpdateCartItem(productID, quantity, salePrice);
             return Json(new ApiResult(1, ""));
         }
+
         public static List<OrderDetailViewInfo> GetShoppingCart()
         {
             return ShoppingCartHelper.GetShoppingCart();
@@ -175,17 +170,12 @@ namespace SV22T1020606.Admin.Controllers
         {
             deliveryProvince = deliveryProvince ?? "";
             deliveryAddress = deliveryAddress ?? "";
-
             var cart = ShoppingCartHelper.GetShoppingCart();
-            if (cart.Count == 0)
-            {
-                return Json(new { code = 1, message = "Giỏ hàng đang trống, không được tạo đơn hàng" });
-            }
+            if (cart.Count == 0) return Json(new { code = 1, message = "Giỏ hàng đang trống" });
 
             try
             {
                 int orderID = await SalesDataService.AddOrderAsync(customerID, deliveryProvince, deliveryAddress);
-
                 if (orderID > 0)
                 {
                     foreach (var item in cart)
@@ -198,36 +188,23 @@ namespace SV22T1020606.Admin.Controllers
                             SalePrice = item.SalePrice
                         });
                     }
-
                     ShoppingCartHelper.ClearCart();
-                    return Json(new { code = 0, message = "Lập đơn hàng thành công!", orderID = orderID });
+                    return Json(new { code = 0, message = "Thành công!", orderID = orderID });
                 }
-                else
-                {
-                    return Json(new { code = 1, message = "Lỗi: Không thể khởi tạo đơn hàng cha." });
-                }
+                return Json(new { code = 1, message = "Lỗi khởi tạo đơn hàng." });
             }
             catch (Exception ex)
             {
-                return Json(new { code = 1, message = "Lỗi hệ thống: " + ex.Message });
+                return Json(new { code = 1, message = "Lỗi: " + ex.Message });
             }
         }
 
         [HttpGet]
         public async Task<IActionResult> GetCustomers(string term = "")
         {
-            var input = new PaginationSearchInput()
-            {
-                Page = 1,
-                PageSize = 50,
-                SearchValue = term ?? ""
-            };
+            var input = new PaginationSearchInput() { Page = 1, PageSize = 50, SearchValue = term ?? "" };
             var result = await PartnerDataService.ListCustomersAsync(input);
-            var data = result.DataItems.Select(c => new
-            {
-                id = c.CustomerID,
-                text = $"{c.CustomerName} - {c.Phone} ({c.Address})"
-            });
+            var data = result.DataItems.Select(c => new { id = c.CustomerID, text = $"{c.CustomerName} - {c.Phone}" });
             return Json(new { results = data });
         }
 
@@ -235,8 +212,7 @@ namespace SV22T1020606.Admin.Controllers
         public async Task<IActionResult> Shipping(int id)
         {
             ViewBag.OrderID = id;
-            var input = new PaginationSearchInput() { Page = 1, PageSize = 100, SearchValue = "" };
-            var result = await PartnerDataService.ListShippersAsync(input);
+            var result = await PartnerDataService.ListShippersAsync(new PaginationSearchInput() { Page = 1, PageSize = 100 });
             return PartialView(result.DataItems);
         }
 
@@ -247,61 +223,33 @@ namespace SV22T1020606.Admin.Controllers
             return Json(new { success = true });
         }
 
-
-        [HttpGet]
-        public IActionResult Accept(int id)
-        {
-            ViewBag.OrderID = id;
-            return PartialView();
-        }
-
+        [HttpGet] public IActionResult Accept(int id) { ViewBag.OrderID = id; return PartialView(); }
         [HttpPost]
         public async Task<IActionResult> Accept(int id, string dummy = "")
         {
             int employeeID = int.Parse(User.GetUserData().UserId);
             await SalesDataService.AcceptOrderAsync(id, employeeID);
-
             return Json(new { success = true });
         }
 
-        [HttpGet]
-        public IActionResult Reject(int id)
-        {
-            ViewBag.OrderID = id;
-            return PartialView();
-        }
-
+        [HttpGet] public IActionResult Reject(int id) { ViewBag.OrderID = id; return PartialView(); }
         [HttpPost]
         public async Task<IActionResult> Reject(int id, string dummy = "")
         {
             int employeeID = int.Parse(User.GetUserData().UserId);
             await SalesDataService.RejectOrderAsync(id, employeeID);
-
             return Json(new { success = true });
         }
 
-        [HttpGet]
-        public IActionResult Finish(int id)
-        {
-            ViewBag.OrderID = id;
-            return PartialView();
-        }
-
+        [HttpGet] public IActionResult Finish(int id) { ViewBag.OrderID = id; return PartialView(); }
         [HttpPost]
         public async Task<IActionResult> Finish(int id, string dummy = "")
         {
             await SalesDataService.CompleteOrderAsync(id);
-
             return Json(new { success = true });
         }
 
-        [HttpGet]
-        public IActionResult Cancel(int id)
-        {
-            ViewBag.OrderID = id;
-            return PartialView();
-        }
-
+        [HttpGet] public IActionResult Cancel(int id) { ViewBag.OrderID = id; return PartialView(); }
         [HttpPost]
         public async Task<IActionResult> Cancel(int id, string dummy = "")
         {
@@ -309,57 +257,40 @@ namespace SV22T1020606.Admin.Controllers
             return Json(new { success = true });
         }
 
-        [HttpGet]
-        public IActionResult Delete(int id)
-        {
-            ViewBag.OrderID = id;
-            return PartialView();
-        }
-
+        [HttpGet] public IActionResult Delete(int id) { ViewBag.OrderID = id; return PartialView(); }
         [HttpPost]
         public async Task<IActionResult> Delete(int id, string dummy = "")
         {
             await SalesDataService.DeleteOrderAsync(id);
             return Json(new { success = true, redirect = Url.Action("Index", "Order") });
         }
+
         [HttpGet]
         public IActionResult DeleteOrderItem(int orderId, int productId)
         {
-            ViewBag.OrderID = orderId;
-            ViewBag.ProductID = productId;
-            return PartialView();
+            ViewBag.OrderID = orderId; ViewBag.ProductID = productId; return PartialView();
         }
-
         [HttpPost]
         public async Task<IActionResult> DeleteOrderItemConfirm(int orderId, int productId)
         {
             await SalesDataService.DeleteDetailAsync(orderId, productId);
             return Json(new { success = true });
         }
+
         [HttpPost]
         public async Task<IActionResult> EditOrderItemConfirm(int orderID, int productID, int quantity, decimal salePrice)
         {
-            OrderDetail data = new OrderDetail()
-            {
-                OrderID = orderID,
-                ProductID = productID,
-                Quantity = quantity,
-                SalePrice = salePrice
-            };
-
-            await SalesDataService.UpdateDetailAsync(data);
-
+            await SalesDataService.UpdateDetailAsync(new OrderDetail() { OrderID = orderID, ProductID = productID, Quantity = quantity, SalePrice = salePrice });
             return Json(new { success = true });
         }
+
         [HttpGet]
         public async Task<IActionResult> EditOrderItem(int orderId, int productId)
         {
             var data = await SalesDataService.GetDetailAsync(orderId, productId);
-            if (data == null)
-                return Content("Không tìm thấy mặt hàng");
-
+            if (data == null) return Content("Không tìm thấy mặt hàng");
             return PartialView(data);
         }
+        #endregion
     }
-
 }

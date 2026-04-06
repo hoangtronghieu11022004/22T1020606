@@ -17,7 +17,7 @@
               data-target="searchResult"
               onsubmit="paginationSearch(event, this, 1)">
             <div class="row g-2">
-                <div class="col-md-3">
+                <div class="col-sm-3">
                     <label class="form-label">Loại hàng</label>
                     <select class="form-select" name="CategoryID">
                         <option value="0">-- Tất cả --</option>
@@ -27,7 +27,8 @@
                         }
                     </select>
                 </div>
-                <div class="col-md-3">
+
+                <div class="col-sm-3">
                     <label class="form-label">Nhà cung cấp</label>
                     <select class="form-select" name="SupplierID">
                         <option value="0">-- Tất cả --</option>
@@ -37,7 +38,25 @@
                         }
                     </select>
                 </div>
-                <div class="col-md-6">
+
+                <div class="col-sm-3">
+                    <label class="form-label">Khoảng giá</label>
+                    <div class="input-group">
+                        <input type="text"
+                               name="MinPrice"
+                               value="@(Model.MinPrice > 0 ? Model.MinPrice : "")"
+                               class="form-control money-input"
+                               placeholder="Từ" />
+                        <span class="input-group-text">-</span>
+                        <input type="text"
+                               name="MaxPrice"
+                               value="@(Model.MaxPrice > 0 ? Model.MaxPrice : "")"
+                               class="form-control money-input"
+                               placeholder="Đến" />
+                    </div>
+                </div>
+
+                <div class="col-sm-3">
                     <label class="form-label">Tìm kiếm mặt hàng</label>
                     <div class="input-group">
                         <input type="hidden" name="PageSize" value="@Model.PageSize" />
@@ -57,9 +76,7 @@
 
 @section Scripts {
     <script>
-
         document.addEventListener("DOMContentLoaded", function () {
-
             paginationSearch(null, document.getElementById("formSearch"), @Model.Page);
         });
     </script>

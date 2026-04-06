@@ -272,3 +272,4 @@ D:\SV22T1020606\SV22T1020606\SV22T1020606.Admin\bin\Debug\net8.0\runtimes\win-x6
 D:\SV22T1020606\SV22T1020606\SV22T1020606.Admin\bin\Debug\net8.0\runtimes\win-x86\native\Microsoft.Data.SqlClient.SNI.dll
 D:\SV22T1020606\SV22T1020606\SV22T1020606.Admin\bin\Debug\net8.0\runtimes\win\lib\net8.0\System.Diagnostics.EventLog.dll
 D:\SV22T1020606\SV22T1020606\SV22T1020606.Admin\bin\Debug\net8.0\runtimes\win\lib\net8.0\System.Security.Cryptography.Pkcs.dll
+D:\SV22T1020606\SV22T1020606\SV22T1020606.Admin\obj\Debug\net8.0\SV22T1020606.Admin.sourcelink.json

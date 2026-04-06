@@ -50,6 +50,7 @@ public static class PartnerDataService
     /// </summary>
     public static async Task<int> AddSupplierAsync(Supplier data)
     {
+        //todo
         return await supplierDB.AddAsync(data);
     }
 

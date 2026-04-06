@@ -5,9 +5,9 @@
     /// </summary>
     public class OrderDetail
     {
-        public string ProductName { get; set; } // <--- Thêm dòng này nếu chưa có
+        public string ProductName { get; set; } 
         public string Unit { get; set; }
-        public string CustomerName { get; set; } // <--- Thêm dòng này nếu chưa có
+        public string CustomerName { get; set; } 
         /// <summary>
         /// Mã đơn hàng
         /// </summary>

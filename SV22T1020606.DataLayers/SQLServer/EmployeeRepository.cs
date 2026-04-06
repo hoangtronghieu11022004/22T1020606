@@ -152,7 +152,7 @@ namespace SV22T1020606.DataLayers.SQLServer
                 SET RoleNames = @roleNames 
                 WHERE EmployeeID = @employeeId";
 
-            // Chỉ truyền 2 tham số cần thiết
+
             int rows = await connection.ExecuteAsync(sql, new { employeeId, roleNames });
             return rows > 0;
         }

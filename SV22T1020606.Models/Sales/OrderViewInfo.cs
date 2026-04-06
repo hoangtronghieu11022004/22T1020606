@@ -40,7 +40,7 @@
         /// </summary>
         public string ShipperPhone { get; set; } = "";
 
-        public string ContactName { get; set; } = ""; // Đổi cho khớp với DB
-        public string Phone { get; set; } = "";        // Số điện thoại khách hàng
+        public string ContactName { get; set; } = ""; 
+        public string Phone { get; set; } = "";       
     }
 }

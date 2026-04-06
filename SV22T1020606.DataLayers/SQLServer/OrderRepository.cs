@@ -16,14 +16,13 @@ namespace SV22T1020606.DataLayers.SQLServer
             using var connection = GetConnection();
             var parameters = new DynamicParameters();
 
-            // Chỉ giữ các tham số cần thiết
             parameters.Add("@searchValue", $"%{input.SearchValue ?? ""}%");
             parameters.Add("@status", (int)input.Status);
             parameters.Add("@pageSize", input.PageSize);
             parameters.Add("@offset", input.Offset);
             parameters.Add("@dateFrom", input.DateFrom);
             parameters.Add("@dateTo", input.DateTo);
-            // THÊM ĐIỀU KIỆN o.Status <> -5 VÀO ĐÂY
+
             var sql = @"
         -- 1. Đếm tổng số đơn hàng thỏa điều kiện
         SELECT COUNT(*)
@@ -32,9 +31,10 @@ namespace SV22T1020606.DataLayers.SQLServer
         WHERE (@searchValue = '' OR c.CustomerName LIKE @searchValue OR c.Phone LIKE @searchValue)
             AND o.Status <> -5 
             AND (@status = 0 OR o.Status = @status)
-            AND (@dateFrom IS NULL OR CAST(o.OrderTime AS DATE) >= @dateFrom)
-            AND (@dateTo IS NULL OR CAST(o.OrderTime AS DATE) <= @dateTo)
-        -- 2. Lấy dữ liệu hiển thị
+            AND (@dateFrom IS NULL OR o.OrderTime >= @dateFrom)
+            AND (@dateTo IS NULL OR o.OrderTime <= @dateTo);
+
+        -- 2. Lấy dữ liệu hiển thị (Đã thêm WHERE lọc ngày tháng)
         SELECT o.OrderID, 
                o.OrderTime, 
                o.DeliveryProvince, 
@@ -52,6 +52,8 @@ namespace SV22T1020606.DataLayers.SQLServer
         WHERE (@searchValue = '' OR c.CustomerName LIKE @searchValue OR c.Phone LIKE @searchValue)
           AND o.Status <> -5 
           AND (@status = 0 OR o.Status = @status)
+          AND (@dateFrom IS NULL OR o.OrderTime >= @dateFrom)
+          AND (@dateTo IS NULL OR o.OrderTime <= @dateTo)
         ORDER BY o.OrderID DESC
         OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
 
@@ -69,11 +71,10 @@ namespace SV22T1020606.DataLayers.SQLServer
             };
         }
 
-        // Các hàm khác giữ nguyên cấu trúc đơn giản nhất
         public async Task<OrderViewInfo?> GetAsync(int orderID)
         {
             using var connection = GetConnection();
-            // Đảm bảo có o.* để lấy DeliveryAddress, DeliveryProvince...
+
             var sql = @"SELECT o.*, 
                    c.CustomerName,
                    c.ContactName AS CustomerContactName,
@@ -113,7 +114,7 @@ namespace SV22T1020606.DataLayers.SQLServer
         public async Task<bool> UpdateAsync(Order data)
         {
             using var connection = GetConnection();
-            // Bổ sung cập nhật DeliveryProvince, DeliveryAddress và OrderTime
+
             var sql = @"UPDATE Orders 
                 SET Status = @Status, 
                     DeliveryProvince = @DeliveryProvince,
@@ -133,7 +134,7 @@ namespace SV22T1020606.DataLayers.SQLServer
             return await connection.ExecuteAsync(sql, new { orderID }) > 0;
         }
 
-        // --- Phần chi tiết đơn hàng (OrderDetails) ---
+
         public async Task<List<OrderDetailViewInfo>> ListDetailsAsync(int orderID)
         {
             using var connection = GetConnection();
@@ -145,7 +146,7 @@ namespace SV22T1020606.DataLayers.SQLServer
             return data.ToList();
         }
 
-        // --- Phần chi tiết đơn hàng (OrderDetails) ---
+
 
         public async Task<OrderDetailViewInfo?> GetDetailAsync(int orderID, int productID)
         {
@@ -180,7 +181,7 @@ namespace SV22T1020606.DataLayers.SQLServer
             var sql = "DELETE FROM OrderDetails WHERE OrderID = @orderID AND ProductID = @productID";
             return await connection.ExecuteAsync(sql, new { orderID, productID }) > 0;
         }
-        // Duyệt đơn hàng (Chuyển trạng thái sang 2)
+
         public async Task<bool> AcceptAsync(int orderID, int employeeID)
         {
             using var connection = GetConnection();
@@ -190,12 +191,12 @@ namespace SV22T1020606.DataLayers.SQLServer
                     EmployeeID = @employeeID 
                 WHERE OrderID = @orderID";
 
-            // PHẢI TRUYỀN CẢ 2 BIẾN NÀY VÀO ĐỐI TƯỢNG MỚI
+
             return await connection.ExecuteAsync(sql, new { orderID, employeeID }) > 0;
         }
 
-        // Từ chối đơn hàng (Chuyển sang -2)
-        public async Task<bool> RejectAsync(int orderID, int employeeID) // Thêm tham số
+
+        public async Task<bool> RejectAsync(int orderID, int employeeID) 
         {
             using var connection = GetConnection();
             var sql = @"UPDATE Orders 
@@ -204,7 +205,7 @@ namespace SV22T1020606.DataLayers.SQLServer
             return await connection.ExecuteAsync(sql, new { orderID, employeeID }) > 0;
         }
 
-        // Hủy đơn hàng (Chuyển sang -1)
+
         public async Task<bool> CancelAsync(int orderID)
         {
             using var connection = GetConnection();
@@ -214,8 +215,8 @@ namespace SV22T1020606.DataLayers.SQLServer
             return await connection.ExecuteAsync(sql, new { orderID }) > 0;
         }
 
-        // Chuyển giao hàng (Cập nhật ShipperID và trạng thái 3)
-        public async Task<bool> ShipAsync(int orderID, int shipperID, int employeeID) // Thêm tham số
+
+        public async Task<bool> ShipAsync(int orderID, int shipperID, int employeeID) 
         {
             using var connection = GetConnection();
             var sql = @"UPDATE Orders 
@@ -224,7 +225,7 @@ namespace SV22T1020606.DataLayers.SQLServer
             return await connection.ExecuteAsync(sql, new { orderID, shipperID, employeeID }) > 0;
         }
 
-        // Hoàn tất đơn hàng (Chuyển sang 4)
+
         public async Task<bool> FinishAsync(int orderID)
         {
             using var connection = GetConnection();
@@ -242,7 +243,6 @@ namespace SV22T1020606.DataLayers.SQLServer
         public async Task<List<OrderViewInfo>> ListByCustomerAsync(int customerID)
         {
             using var connection = GetConnection();
-            // Lấy danh sách đơn hàng của khách, sắp xếp từ mới nhất đến cũ nhất
             var sql = @"
                 SELECT o.OrderID, 
                        o.OrderTime, 

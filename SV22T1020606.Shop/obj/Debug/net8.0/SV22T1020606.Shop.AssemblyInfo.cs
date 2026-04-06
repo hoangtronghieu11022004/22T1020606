@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SV22T1020606.Shop")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+26f6ac680d00f33eed7119563d59e23a2a4fadcb")]
 [assembly: System.Reflection.AssemblyProductAttribute("SV22T1020606.Shop")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SV22T1020606.Shop")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

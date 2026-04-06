@@ -32,7 +32,6 @@ namespace SV22T1020606.DataLayers.SQLServer
                              AND (@maxPrice <= 0 OR Price <= @maxPrice)";
             int rowCount = await connection.ExecuteScalarAsync<int>(countSql, parameters);
 
-            // Tìm đoạn này trong ProductRepository.cs và sửa lại phần WHERE ở cuối của listSql
             var listSql = @"SELECT * FROM (
                     SELECT *, ROW_NUMBER() OVER (ORDER BY ProductName) AS RowNumber
                     FROM Products

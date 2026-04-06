@@ -14,7 +14,7 @@ namespace SV22T1020606.DataLayers.SQLServer
 
         public async Task<UserAccount?> AuthorizeAsync(string userName, string password)
         {
-            using (var connection = GetConnection()) // Dùng GetConnection() từ BaseRepository
+            using (var connection = GetConnection()) 
             {
                 var sql = @"SELECT CAST(EmployeeID AS nvarchar(20)) AS UserId,
                                    Email        AS UserName,
@@ -41,13 +41,11 @@ namespace SV22T1020606.DataLayers.SQLServer
 
                 if (string.IsNullOrEmpty(oldPassword))
                 {
-                    // Dành cho Admin đổi mật khẩu nhân viên (Không cần pass cũ)
                     sql = "UPDATE Employees SET Password = @newPassword WHERE Email = @userName";
                     parameters = new { userName, newPassword };
                 }
                 else
                 {
-                    // Dành cho Cá nhân tự đổi (Bắt buộc khớp pass cũ)
                     sql = "UPDATE Employees SET Password = @newPassword WHERE Email = @userName AND Password = @oldPassword";
                     parameters = new { userName, oldPassword, newPassword };
                 }

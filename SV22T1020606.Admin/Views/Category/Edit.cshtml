@@ -1,8 +1,6 @@
 ﻿@model SV22T1020606.Models.Catalog.Category
 @{
-
 }
-
 @section PageToolBar {
     <button type="submit" form="formEdit" class="btn btn-primary">
         <i class="bi bi-save"></i>
@@ -20,37 +18,32 @@
             <div class="card-header">
                 <h5 class="card-title mb-0">
                     <i class="bi bi-tags me-2"></i>
-                    @ViewBag.Title
+                    Thông tin loại hàng
                 </h5>
             </div>
 
             <div class="card-body">
                 <form id="formEdit" method="post" action="~/Category/Save">
+
                     <input type="hidden" asp-for="CategoryID" />
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
                     <div class="mb-3">
                         <label class="form-label">Tên loại hàng</label>
-                        <input type="text"
+                        <input type="text" asp-for="CategoryName"
                                class="form-control"
-                               asp-for="CategoryName"
-                               placeholder="Nhập tên loại hàng" autofocus />
-                        @Html.ValidationMessageFor(m => m.CategoryName, "", new { @class = "text-danger small" })
+                               placeholder="" autofocus />
+                        <span asp-validation-for="CategoryName" class="text-danger small"></span>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">Mô tả</label>
-                        <textarea class="form-control"
+                        <textarea class="form-control" asp-for="Description"
                                   rows="4"
-                                  asp-for="Description"
-                                  placeholder="Nhập mô tả loại hàng"></textarea>
+                                  placeholder=""></textarea>
                     </div>
 
-                    @if (!ViewData.ModelState.IsValid)
-                    {
-                        <div class="alert alert-danger mt-3">
-                            @Html.ValidationSummary(true, "Vui lòng kiểm tra lại dữ liệu:")
-                        </div>
-                    }
                 </form>
             </div>
         </div>
